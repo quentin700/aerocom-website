@@ -1,0 +1,145 @@
+/* Aerocom — styles globaux
+   Couleurs et typographie reprises du site WordPress (kit Elementor). */
+:root {
+  --white: #ffffff;
+  --grey: #dedede;
+  --red: #d70013;
+  --black: #000000;
+  --dark: #1c1c1c;
+  --wrap: 1040px;
+  --side: 200px; /* marge gauche sur desktop (colonne du menu) */
+  --title-xl: 4.2em;
+  --font: 'Catamaran', system-ui, sans-serif;
+}
+@media (max-width: 1024px) {
+  :root { --title-xl: 2.7em; --side: 40px; }
+}
+@media (max-width: 767px) {
+  :root { --title-xl: 1.9em; --side: 20px; }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--dark);
+  color: var(--white);
+  font-family: var(--font);
+  font-size: 18px;
+  line-height: 1.3em;
+  -webkit-font-smoothing: antialiased;
+}
+@media (max-width: 767px) { body { font-size: 16px; } }
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--white); text-decoration: none; transition: color .2s; }
+a:hover { color: var(--red); }
+p { margin: 0 0 .9em; }
+p:last-child { margin-bottom: 0; }
+h1, h2, h3 { margin: 0; font-weight: 900; text-transform: uppercase; line-height: 1em; }
+.rood { color: var(--red); }
+.split-mobile { display: none; }
+@media (max-width: 767px) { .split-mobile { display: inline-block; } }
+.sr-only { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px; border: 0 !important; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Conteneur de contenu */
+.wrap { width: 100%; max-width: calc(var(--wrap) + 2 * var(--side)); margin: 0 auto; padding: 0 var(--side); }
+
+/* Titres de section */
+.title-xl { font-size: var(--title-xl); line-height: 1em; font-weight: 900; text-transform: uppercase; }
+.kicker { color: var(--red); font-weight: 900; text-transform: uppercase; font-size: .85em; margin: 1.2em 0 .6em; }
+
+/* Boutons */
+.btn {
+  display: inline-block;
+  background: var(--white);
+  color: var(--red);
+  font-family: var(--font);
+  font-weight: 900;
+  text-transform: uppercase;
+  font-size: 15px;
+  line-height: 1;
+  border-radius: 4px;
+  padding: 7px 10px 5px;
+  border: 0;
+  cursor: pointer;
+  transition: background .2s, color .2s;
+}
+.btn:hover, .btn:focus-visible { background: var(--red); color: var(--white); }
+.btn--red { background: var(--red); color: var(--white); }
+.btn--red:hover, .btn--red:focus-visible { background: var(--dark); color: var(--white); }
+.btn--lg { font-size: 1.4em; color: var(--dark); }
+.btn--lg:hover { color: var(--white); }
+.btns { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-top: 2.2em; }
+
+/* Hero (en-tête plein écran de chaque page) */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--black) center / cover no-repeat;
+  overflow: hidden;
+  z-index: 10;
+}
+.hero__inner { padding-top: 13vh; }
+.hero h1 { font-size: 4.6em; line-height: 1em; text-shadow: 0 0 20px rgba(0,0,0,.75); }
+.hero__logo { width: 300px; max-width: 60vw; margin: 0 0 7vh; }
+.hero__sub { font-size: 1em; font-weight: 900; text-transform: uppercase; margin: .8em 0; max-width: 32em; line-height: 1.2em; }
+.hero__text { max-width: 32em; }
+.hero .btn--lg { margin-top: 1.6em; }
+@media (max-width: 1024px) { .hero h1 { font-size: 3.2em; } }
+@media (max-width: 767px) {
+  .hero h1 { font-size: 2.2em; }
+  .hero__inner { padding-top: 22vh; }
+}
+
+/* Apparition douce (remplace les animations Elementor) */
+.fade-up { animation: fadeUp 1s both; }
+.fade-up--d1 { animation-delay: .5s; }
+.fade-up--d2 { animation-delay: 1s; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .fade-up { animation: none; } html { scroll-behavior: auto; } }
+
+/* Sections empilées (effet « cartes » au défilement sur desktop/tablette) */
+.stack { position: relative; background: var(--dark); box-shadow: 0 -20px 40px rgba(0,0,0,.45); }
+@media (min-width: 768px) { .stack--sticky { position: sticky; top: 0; } }
+
+/* Mise en page texte + image */
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: start; }
+@media (max-width: 767px) { .split { grid-template-columns: 1fr; gap: 30px; } }
+
+/* Texte riche issu de WordPress */
+.rich { line-height: 1.3em; }
+.rich strong { font-weight: 700; }
+.rich a { text-decoration: underline; }
+.rich a:hover { color: var(--red); }
+
+/* Sections claires */
+.light { background: var(--white); color: var(--dark); }
+.light a { color: var(--dark); }
+
+/* Formulaires (style « souligné » du site actuel) */
+.form { display: grid; gap: 14px; }
+.form input, .form textarea, .form select {
+  width: 100%;
+  background: transparent;
+  color: var(--white);
+  border: 0;
+  border-bottom: 2px solid var(--white);
+  border-radius: 0;
+  font: inherit;
+  font-size: 15px;
+  padding: 12px 15px;
+  outline: none;
+  appearance: none;
+}
+.form textarea { resize: vertical; min-height: 200px; }
+.form select { background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23fff'/%3E%3C/svg%3E") right 15px center no-repeat; cursor: pointer; }
+.form select option { color: var(--dark); }
+.form input::placeholder, .form textarea::placeholder { color: rgba(255,255,255,.7); }
+.form input:focus, .form textarea:focus, .form select:focus { background-color: var(--black); box-shadow: 0 0 0 2px var(--white); }
+.form__submit { justify-self: end; background: none; border: 0; color: var(--white); font: inherit; font-weight: 900; text-transform: uppercase; cursor: pointer; padding: 6px 0; }
+.form__submit:hover { color: var(--red); }
+.form__msg { font-size: .9em; min-height: 1.3em; }

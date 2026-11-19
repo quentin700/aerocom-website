@@ -1,0 +1,52 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Hero from '../Hero.astro';
+import { pageContent } from '../../lib/content';
+import { wpImg } from '../../lib/img';
+import type { Lang } from '../../lib/routes';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = pageContent('atoz', lang);
+// Ancres utilisées par les boutons de la page d'accueil
+const ids = { nl: ['ontwerp', 'installatie', 'service'], fr: ['conception', 'installation', 'service'], en: ['design', 'installation', 'service'] }[lang];
+const blocks = [
+  { id: ids[0], title: c.design_title, text: c.design_text, label: c.consult_label, text2: c.consult_text, btn: c.design_btn, img: c.design_img },
+  { id: ids[1], title: c.install_title, text: c.install_text, btn: c.install_btn, img: c.install_img },
+  { id: ids[2], title: c.service_title, text: c.service_text, label: c.valid_label, text2: c.valid_text, btn: c.service_btn, img: c.service_img },
+];
+---
+<Base lang={lang} page="atoz">
+  <Hero bg="bg-a-z.jpg" title={c.hero_title.html} />
+
+  <section class="az stack">
+    <div class="wrap">
+      {blocks.map((b) => (
+        <article class="az__block split" id={b.id}>
+          <div class="az__text">
+            <h2 class="title-xl" set:html={b.title.html} />
+            <div class="rich" set:html={b.text.html} />
+            {b.label && <p class="kicker" set:html={b.label.html} />}
+            {b.text2 && <div class="rich" set:html={b.text2.html} />}
+            <div class="btns"><a class="btn" href={b.btn.href}>{b.btn.text}</a></div>
+          </div>
+          <Image src={wpImg(b.img.src)} alt="" widths={[600, 900]} sizes="(max-width: 767px) 100vw, 520px" class="az__img" />
+        </article>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .az { z-index: 11; padding: 100px 0 60px; }
+  .az__block { padding-bottom: 120px; scroll-margin-top: 20px; }
+  .az__text .rich { margin-top: 1.4em; font-size: 16px; }
+  .az__text .kicker { margin-top: 2em; font-size: 15px; }
+  .az__img { width: 100%; margin-top: 90px; }
+  @media (max-width: 767px) {
+    .az { padding-top: 70px; }
+    .az__block { padding-bottom: 80px; }
+    .az__img { margin-top: 0; }
+  }
+</style>

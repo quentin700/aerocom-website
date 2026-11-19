@@ -1,0 +1,85 @@
+---
+import { ROUTES, LANGS, type Lang, type PageKey } from '../lib/routes';
+import { layoutContent } from '../lib/content';
+import Icon from '../assets/icon-tube.svg?raw';
+
+interface Props { lang: Lang; page: PageKey }
+const { lang, page } = Astro.props;
+const menu: [string, string][] = layoutContent(lang).menu;
+const current = ROUTES[page][lang];
+const others = LANGS.filter((l) => l !== lang);
+---
+<header class="hd">
+  <button class="hd__toggle" type="button" aria-expanded="false" aria-controls="hd-nav" aria-label="Menu">
+    <span class="hd__icon" set:html={Icon} />
+  </button>
+
+  <nav id="hd-nav" class="hd__nav" aria-label="Menu">
+    <ul class="hd__menu">
+      {menu.map(([label, href]) => (
+        <li><a href={href} aria-current={href === current ? 'page' : undefined}>{label}</a></li>
+      ))}
+    </ul>
+    <ul class="hd__langs-mobile">
+      {LANGS.map((l) => (
+        <li><a href={ROUTES[page][l]} hreflang={l} lang={l} aria-current={l === lang ? 'true' : undefined}>{l.toUpperCase()}</a></li>
+      ))}
+    </ul>
+  </nav>
+
+  <div class="hd__lang">
+    <button class="hd__lang-btn" type="button" aria-haspopup="true">{lang.toUpperCase()} <span aria-hidden="true">▾</span></button>
+    <ul class="hd__lang-list">
+      {others.map((l) => (
+        <li><a href={ROUTES[page][l]} hreflang={l} lang={l}>{l.toUpperCase()}</a></li>
+      ))}
+    </ul>
+  </div>
+</header>
+
+<style>
+  .hd { position: fixed; top: 0; left: 0; z-index: 100; width: 150px; padding: 30px 10px; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+  .hd > * { pointer-events: auto; }
+  .hd__toggle { background: none; border: 0; padding: 0; cursor: pointer; color: var(--white); }
+  .hd__icon :global(svg) { width: 65px; height: auto; display: block; fill: currentColor; filter: drop-shadow(0 0 6px rgba(0,0,0,.5)); }
+  .hd__toggle:hover { color: var(--red); }
+  .hd__nav { display: none; }
+  .hd__nav.is-open { display: block; }
+  .hd__menu, .hd__langs-mobile, .hd__lang-list { list-style: none; margin: 0; padding: 0; }
+  .hd__menu { margin-top: 18px; text-align: center; }
+  .hd__menu a { display: block; padding: 10px 0; font-weight: 700; text-transform: uppercase; font-size: 18px; text-shadow: 0 0 10px rgba(0,0,0,.6); }
+  .hd__menu a[aria-current='page'] { color: var(--red); }
+  .hd__langs-mobile { display: none; }
+  .hd__lang { position: relative; margin-top: 22px; }
+  .hd__lang-btn { background: none; border: 0; color: var(--white); font: inherit; font-weight: 700; font-size: 16px; cursor: pointer; padding: 4px 6px; text-shadow: 0 0 10px rgba(0,0,0,.6); }
+  .hd__lang-list { display: none; position: absolute; left: 0; right: 0; top: 100%; text-align: center; }
+  .hd__lang:hover .hd__lang-list, .hd__lang:focus-within .hd__lang-list { display: block; }
+  .hd__lang-list a { display: block; padding: 4px 0; font-weight: 700; font-size: 16px; text-shadow: 0 0 10px rgba(0,0,0,.6); }
+
+  /* Tablette et mobile : menu plein écran */
+  @media (max-width: 1024px) {
+    .hd { width: auto; padding: 30px 40px; align-items: flex-start; }
+    .hd__lang { display: none; }
+    .hd__toggle { position: relative; z-index: 2; }
+    .hd__nav.is-open { position: fixed; inset: 0; background: var(--black); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 1; }
+    .hd__menu { margin: 0; }
+    .hd__menu a { font-weight: 900; padding: 11px 0; }
+    .hd__langs-mobile { display: flex; gap: 16px; margin-top: 30px; }
+    .hd__langs-mobile a { font-weight: 900; }
+    .hd__langs-mobile a[aria-current='true'] { color: var(--red); }
+  }
+  @media (max-width: 767px) { .hd { padding: 30px 20px; } }
+</style>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('.hd__toggle');
+  const nav = document.getElementById('hd-nav');
+  btn?.addEventListener('click', () => {
+    const open = nav!.classList.toggle('is-open');
+    btn.setAttribute('aria-expanded', String(open));
+    document.documentElement.style.overflow = open && matchMedia('(max-width: 1024px)').matches ? 'hidden' : '';
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && nav?.classList.contains('is-open')) btn?.click();
+  });
+</script>

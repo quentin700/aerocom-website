@@ -1,0 +1,40 @@
+---
+// Formulaire de la page Contact (Elementor « 21d9f00 ») : mêmes champs et options.
+// L'envoi sera branché plus tard.
+import { pageContent } from '../lib/content';
+import { UI } from '../lib/ui';
+import type { Lang } from '../lib/routes';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const f = pageContent('contact', lang).form;
+const p = f.placeholders;
+const [deptLabel, ...depts] = f.options as string[];
+---
+<form class="form cf js-form" method="post" data-form="contact" data-pending={UI[lang].formPending} novalidate>
+  <div class="cf__col">
+    <label class="sr-only" for="cf-name">{p['form_fields[name]']}</label>
+    <input id="cf-name" name="name" type="text" placeholder={p['form_fields[name]']} required autocomplete="name" />
+    <label class="sr-only" for="cf-company">{p['form_fields[field_2cf8950]']}</label>
+    <input id="cf-company" name="company" type="text" placeholder={p['form_fields[field_2cf8950]']} autocomplete="organization" />
+    <label class="sr-only" for="cf-email">{p['form_fields[email]']}</label>
+    <input id="cf-email" name="email" type="email" placeholder={p['form_fields[email]']} required autocomplete="email" />
+    <label class="sr-only" for="cf-dept">{deptLabel}</label>
+    <select id="cf-dept" name="department" required>
+      <option value="" selected disabled>{deptLabel}</option>
+      {depts.map((d) => <option value={d}>{d}</option>)}
+    </select>
+  </div>
+  <div class="cf__col">
+    <label class="sr-only" for="cf-message">{p['form_fields[message]']}</label>
+    <textarea id="cf-message" name="message" rows="9" placeholder={p['form_fields[message]']} required></textarea>
+    <input type="text" name="website" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    <p class="form__msg" role="status" aria-live="polite"></p>
+    <button class="form__submit" type="submit">{f.button}</button>
+  </div>
+</form>
+
+<style>
+  .cf { grid-template-columns: 1fr 1fr; column-gap: 110px; align-items: start; }
+  .cf__col { display: grid; gap: 14px; }
+  @media (max-width: 767px) { .cf { grid-template-columns: 1fr; } }
+</style>

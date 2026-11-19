@@ -1,0 +1,129 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Hero from '../Hero.astro';
+import { pageContent } from '../../lib/content';
+import { img, wpImg } from '../../lib/img';
+import type { Lang } from '../../lib/routes';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = pageContent('products', lang);
+const sizes = ['25', '63', '90', '110', '160', '200', '315'];
+const aos = await getImage({ src: img('automatisch-ontlaad-station.jpg'), width: 1000, format: 'webp' });
+const stations = ['ews', 'oes', 'titan', 'labo', 'robot'].map((k) => ({ title: c[`${k}_title`], text: c[`${k}_text`], img: c[`${k}_img`] }));
+---
+<Base lang={lang} page="products">
+  <Hero bg="bg-producten.jpg" title={c.hero_title.html} logo="logo-aerocom.svg" />
+
+  <section class="size stack">
+    <div class="wrap">
+      <h2 class="title-xl" set:html={c.size_title.html} />
+      <div class="rich size__text" set:html={c.size_text.html} />
+      <div class="size__tabs" role="tablist">
+        {sizes.map((s, i) => (
+          <>
+            {i > 0 && <span aria-hidden="true"> - </span>}
+            <button type="button" role="tab" id={`tab-${s}`} aria-controls={`panel-${s}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{s}</button>
+          </>
+        ))}
+      </div>
+      {sizes.map((s, i) => (
+        <div class="size__panel" role="tabpanel" id={`panel-${s}`} aria-labelledby={`tab-${s}`} hidden={i !== 0}>
+          <Image src={img(`op-maat-${s}.svg`)} alt={`Ø ${s} mm`} width={260} />
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="new stack">
+    <div class="wrap new__grid">
+      <div class="new__text">
+        <h2 class="title-xl" set:html={c.new_title.html} />
+        <div class="new__sub" set:html={c.new_sub.html} />
+        <div class="rich" set:html={c.new_text.html} />
+        <div class="btns"><a class="btn" href={c.new_btn.href}>{c.new_btn.text}</a></div>
+      </div>
+      <div class="new__img" style={`background-image:url(${aos.src})`} />
+    </div>
+  </section>
+
+  <section class="intro stack">
+    <div class="wrap">
+      <h2 class="title-xl" set:html={c.intro_title.html} />
+      <div class="rich intro__text" set:html={c.intro_text.html} />
+      <a class="btn" href={c.intro_btn.href}>{c.intro_btn.text}</a>
+    </div>
+  </section>
+
+  <section class="banner stack" aria-hidden="true">
+    <Image src={img('producten-banner.jpg')} alt="" widths={[800, 1400, 2000]} sizes="100vw" />
+  </section>
+
+  <section class="stations stack">
+    <div class="wrap">
+      {stations.map((s) => (
+        <article class="station split">
+          <div>
+            <h2 class="title-xl" set:html={s.title.html} />
+            <div class="rich" set:html={s.text.html} />
+          </div>
+          <Image src={wpImg(s.img.src)} alt="" widths={[500, 800]} sizes="(max-width: 767px) 100vw, 500px" class="station__img" />
+        </article>
+      ))}
+      <a class="btn" href={c.robot_btn.href}>{c.robot_btn.text}</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .size { z-index: 11; padding: 100px 0 120px; text-align: center; }
+  .size__text { max-width: 760px; margin: 1.4em auto 2.5em; font-size: 16px; }
+  .size__tabs { font-size: 16px; margin-bottom: 30px; }
+  .size__tabs button { background: none; border: 0; color: var(--white); font: inherit; cursor: pointer; padding: 2px; }
+  .size__tabs button[aria-selected='true'], .size__tabs button:hover { color: var(--red); }
+  .size__panel img { margin: 0 auto; width: 260px; }
+  .new { z-index: 12; }
+  .new__grid { display: grid; grid-template-columns: 1fr 470px; gap: 40px; min-height: 100vh; }
+  .new__text { align-self: center; padding: 80px 0; }
+  .new__sub { font-weight: 900; text-transform: uppercase; font-size: 15px; margin: 1.6em 0; }
+  .new__text .rich { font-size: 16px; max-width: 26em; }
+  .new__img { background: #000 center / cover no-repeat; min-height: 100vh; }
+  .intro { z-index: 13; padding: 240px 0; text-align: center; }
+  .intro__text { max-width: 900px; margin: 1.4em auto 1.6em; font-size: 16px; }
+  .banner { z-index: 14; height: 90vh; overflow: hidden; }
+  .banner img { width: 100%; height: 100%; object-fit: cover; }
+  .stations { z-index: 15; padding: 80px 0 160px; }
+  .station { margin-bottom: 30px; align-items: start; }
+  .station .rich { margin-top: 1.4em; font-size: 16px; max-width: 30em; }
+  .station__img { width: 100%; max-width: 500px; }
+  @media (max-width: 1024px) { .new__grid { grid-template-columns: 1fr 340px; } .intro { padding: 140px 0; } }
+  @media (max-width: 767px) {
+    .new__grid { grid-template-columns: 1fr; min-height: 0; }
+    .new__img { min-height: 480px; }
+    .intro { padding: 90px 0; }
+    .banner { height: 50vh; }
+    .station { margin-bottom: 60px; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.size__tabs').forEach((list) => {
+    const tabs = [...list.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const select = (t: HTMLButtonElement) => {
+      tabs.forEach((x) => {
+        const on = x === t;
+        x.setAttribute('aria-selected', String(on));
+        x.tabIndex = on ? 0 : -1;
+        document.getElementById(x.getAttribute('aria-controls')!)!.hidden = !on;
+      });
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(t));
+      t.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (d) { const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); select(n); }
+      });
+    });
+  });
+</script>

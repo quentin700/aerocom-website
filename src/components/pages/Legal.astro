@@ -1,0 +1,33 @@
+---
+// Pages juridiques (privacy / cookies) : texte repris tel quel du site actuel.
+import Base from '../../layouts/Base.astro';
+import { pageContent } from '../../lib/content';
+import type { Lang } from '../../lib/routes';
+
+interface Props { lang: Lang; page: 'privacy' | 'cookie' }
+const { lang, page } = Astro.props;
+const c = pageContent(page, lang);
+// Le texte des cookies venait d'un module Complianz : on retire ses éléments interactifs.
+const body = (c.body.html as string)
+  .replace(/<script[\s\S]*?<\/script>/gi, '')
+  .replace(/<style[\s\S]*?<\/style>/gi, '');
+---
+<Base lang={lang} page={page}>
+  <section class="legal">
+    <div class="wrap">
+      <h1 class="title-xl" set:html={c.title.html} />
+      <div class="rich legal__body" set:html={body} />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .legal { padding: 220px 0 120px; }
+  .legal__body { margin-top: 50px; font-size: 16px; max-width: 900px; }
+  .legal__body :global(h2), .legal__body :global(h3), .legal__body :global(h4) { font-size: 1.2em; line-height: 1.3em; margin: 1.6em 0 .6em; text-transform: none; font-weight: 900; }
+  .legal__body :global(ul) { padding-left: 1.2em; }
+  .legal__body :global(table) { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .legal__body :global(td), .legal__body :global(th) { border: 1px solid #444; padding: 6px; text-align: left; vertical-align: top; }
+  .legal__body :global(input), .legal__body :global(button), .legal__body :global(.cmplz-manage-consent-container) { display: none; }
+  @media (max-width: 767px) { .legal { padding-top: 140px; } }
+</style>

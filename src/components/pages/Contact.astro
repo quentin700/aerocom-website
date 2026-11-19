@@ -1,0 +1,52 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Hero from '../Hero.astro';
+import ContactForm from '../ContactForm.astro';
+import { pageContent } from '../../lib/content';
+import { wpImg } from '../../lib/img';
+import type { Lang } from '../../lib/routes';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c = pageContent('contact', lang);
+const team = [1, 2, 3, 4, 5, 6].map((i) => ({ img: c[`t${i}_img`].src, text: c[`t${i}_text`].html }));
+---
+<Base lang={lang} page="contact" footer="map">
+  <Hero bg="bg-contact.jpg" title={c.hero_title.html}>
+    <h2 class="hero__sub" set:html={c.hero_sub.html} />
+    <div class="rich hero__text" set:html={c.hero_text.html} />
+  </Hero>
+
+  <section class="team stack">
+    <div class="wrap">
+      <ul class="team__grid">
+        {team.map((t) => (
+          <li>
+            <Image src={wpImg(t.img)} alt={t.text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()} widths={[300, 600]} sizes="(max-width: 767px) 50vw, 250px" class="team__img" />
+            <div class="rich team__name" set:html={t.text} />
+          </li>
+        ))}
+      </ul>
+
+      <div class="ready">
+        <h2 class="kicker ready__kicker" set:html={c.form_kicker.html} />
+        <div class="rich ready__text" set:html={c.form_text.html} />
+        <ContactForm lang={lang} />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .team { z-index: 11; padding: 100px 0 120px; }
+  .team__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px 20px; }
+  .team__img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .team__name { font-size: 16px; margin-top: 14px; }
+  .team__name :global(strong) { font-weight: 900; }
+  .ready { margin-top: 220px; }
+  .ready__kicker { font-size: 16px; margin: 0 0 1em; }
+  .ready__text { font-size: 16px; margin-bottom: 30px; }
+  @media (max-width: 1024px) { .team__grid { grid-template-columns: repeat(3, 1fr); } .ready { margin-top: 120px; } }
+  @media (max-width: 767px) { .team__grid { grid-template-columns: repeat(2, 1fr); } .ready { margin-top: 80px; } }
+</style>

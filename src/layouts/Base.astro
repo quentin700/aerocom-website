@@ -1,0 +1,89 @@
+---
+import '@fontsource/catamaran/400.css';
+import '@fontsource/catamaran/700.css';
+import '@fontsource/catamaran/900.css';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import CookieBanner from '../components/CookieBanner.astro';
+import { ROUTES, LANGS, HREFLANG, type Lang, type PageKey } from '../lib/routes';
+import { pageContent } from '../lib/content';
+import { UI } from '../lib/ui';
+
+interface Props { lang: Lang; page: PageKey; footer?: 'form' | 'map' }
+const { lang, page, footer = 'form' } = Astro.props;
+const meta = pageContent(page, lang)._meta as Record<string, string>;
+const site = Astro.site!.origin;
+const canonical = site + ROUTES[page][lang];
+const GTM_ID = 'GTM-M7MFBVF8';
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{meta.title}</title>
+    {meta.description && <meta name="description" content={meta.description} />}
+    <meta name="robots" content="max-image-preview:large" />
+    <link rel="canonical" href={canonical} />
+    {LANGS.map((l) => <link rel="alternate" hreflang={HREFLANG[l]} href={site + ROUTES[page][l]} />)}
+    <link rel="alternate" hreflang="x-default" href={site + ROUTES[page].nl} />
+    <meta property="og:locale" content={{ nl: 'nl_NL', fr: 'fr_FR', en: 'en_US' }[lang]} />
+    <meta property="og:type" content={page === 'home' ? 'website' : 'article'} />
+    <meta property="og:title" content={meta['og:title'] ?? meta.title} />
+    {(meta['og:description'] ?? meta.description) && <meta property="og:description" content={meta['og:description'] ?? meta.description} />}
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content="Aerocom Belgium" />
+    <link rel="icon" href="/cropped-favicon-32x32.png" sizes="32x32" />
+    <link rel="icon" href="/cropped-favicon-192x192.png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/cropped-favicon-180x180.png" />
+
+    <!-- Google Consent Mode v2 : refusé par défaut, puis choix mémorisé du visiteur -->
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('consent', 'default', {
+        ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied',
+        analytics_storage: 'denied', personalization_storage: 'denied',
+        functionality_storage: 'granted', security_storage: 'granted', wait_for_update: 500
+      });
+      try {
+        var c = JSON.parse(localStorage.getItem('aerocom_consent_v1') || 'null');
+        if (c) {
+          var g = function (v) { return v ? 'granted' : 'denied'; };
+          gtag('consent', 'update', {
+            personalization_storage: g(c.preferences), analytics_storage: g(c.statistics),
+            ad_storage: g(c.marketing), ad_user_data: g(c.marketing), ad_personalization: g(c.marketing)
+          });
+        }
+      } catch (e) {}
+    </script>
+    <!-- Google Tag Manager (même conteneur que le site actuel) -->
+    <script is:inline define:vars={{ GTM_ID }}>
+      (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer',GTM_ID);
+    </script>
+  </head>
+  <body>
+    <a class="sr-only skip" href="#main">{UI[lang].skip}</a>
+    <Header lang={lang} page={page} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer lang={lang} variant={footer} />
+    <CookieBanner lang={lang} />
+    <script>
+      // Formulaires : l'envoi sera branché plus tard (Cloudflare + Turnstile).
+      document.querySelectorAll<HTMLFormElement>('.js-form').forEach((f) => {
+        f.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const msg = f.querySelector('.form__msg');
+          if (msg) msg.textContent = f.dataset.pending || '';
+        });
+      });
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  .skip:focus { position: fixed; left: 10px; top: 10px; width: auto; height: auto; clip: auto; z-index: 2000; background: #fff; color: #000; padding: 8px 12px; }
+</style>

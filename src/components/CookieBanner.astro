@@ -1,0 +1,132 @@
+---
+// Bandeau cookies : remplace Complianz. Textes repris tels quels du bandeau actuel
+// (en néerlandais sur les trois langues, comme aujourd'hui).
+// Fonctionne avec Google Consent Mode v2 : tout est refusé par défaut,
+// GTM ne reçoit le consentement qu'après le choix du visiteur.
+import { ROUTES, type Lang } from '../lib/routes';
+import { UI } from '../lib/ui';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const cats = [
+  { key: 'functional', title: 'Functioneel', always: true, desc: 'De technische opslag of toegang is strikt noodzakelijk voor het legitieme doel het gebruik mogelijk te maken van een specifieke dienst waarom de abonnee of gebruiker uitdrukkelijk heeft gevraagd, of met als enig doel de uitvoering van de transmissie van een communicatie over een elektronisch communicatienetwerk.' },
+  { key: 'preferences', title: 'Voorkeuren', desc: 'De technische opslag of toegang is noodzakelijk voor het legitieme doel voorkeuren op te slaan die niet door de abonnee of gebruiker zijn aangevraagd.' },
+  { key: 'statistics', title: 'Statistieken', desc: 'De technische opslag of toegang die uitsluitend voor statistische doeleinden wordt gebruikt. De technische opslag of toegang die uitsluitend wordt gebruikt voor anonieme statistische doeleinden. Zonder dagvaarding, vrijwillige naleving door uw Internet Service Provider, of aanvullende gegevens van een derde partij, kan informatie die alleen voor dit doel wordt opgeslagen of opgehaald gewoonlijk niet worden gebruikt om je te identificeren.' },
+  { key: 'marketing', title: 'Marketing', desc: 'De technische opslag of toegang is nodig om gebruikersprofielen op te stellen voor het verzenden van reclame, of om de gebruiker op een website of over verschillende websites te volgen voor soortgelijke marketingdoeleinden.' },
+];
+---
+<div class="cb" id="cookie-banner" role="dialog" aria-labelledby="cb-title" aria-modal="false" hidden>
+  <div class="cb__head">
+    <p class="cb__title" id="cb-title">Beheer cookie toestemming</p>
+    <button class="cb__close" type="button" data-cb="deny" aria-label="Sluiten">×</button>
+  </div>
+  <p class="cb__msg">Om de beste ervaringen te bieden, gebruiken wij technologieën zoals cookies om informatie over je apparaat op te slaan en/of te raadplegen. Door in te stemmen met deze technologieën kunnen wij gegevens zoals surfgedrag of unieke ID's op deze site verwerken. Als je geen toestemming geeft of uw toestemming intrekt, kan dit een nadelige invloed hebben op bepaalde functies en mogelijkheden.</p>
+  <div class="cb__cats" hidden>
+    {cats.map((c) => (
+      <details class="cb__cat">
+        <summary>
+          <span>{c.title}</span>
+          {c.always ? <span class="cb__always">Altijd actief</span> : (
+            <label class="cb__switch" onclick="event.stopPropagation()">
+              <input type="checkbox" data-cat={c.key} />
+              <span class="sr-only">{c.title}</span>
+            </label>
+          )}
+        </summary>
+        <p>{c.desc}</p>
+      </details>
+    ))}
+  </div>
+  <div class="cb__btns">
+    <button class="cb__btn cb__btn--accept" type="button" data-cb="accept">Accepteren</button>
+    <button class="cb__btn" type="button" data-cb="deny">Weigeren</button>
+    <button class="cb__btn" type="button" data-cb="prefs">Bekijk voorkeuren</button>
+    <button class="cb__btn" type="button" data-cb="save" hidden>Voorkeuren bewaren</button>
+  </div>
+  <p class="cb__links">
+    <a href={ROUTES.cookie[lang]}>Cookiebeleid</a>
+    <a href={ROUTES.privacy[lang]}>Privacyverklaring</a>
+  </p>
+</div>
+<button class="cb-reopen" type="button" id="cookie-reopen" hidden>{UI[lang].manageConsent}</button>
+
+<style>
+  .cb { position: fixed; right: 20px; bottom: 20px; z-index: 1000; width: 526px; max-width: calc(100vw - 40px); max-height: calc(100vh - 40px); overflow: auto; background: #fff; color: #222; border-radius: 12px; box-shadow: 0 0 10px rgba(0,0,0,.4); padding: 20px; font-size: 13px; line-height: 1.5; }
+  .cb[hidden], .cb-reopen[hidden] { display: none; }
+  .cb__head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .cb__title { font-weight: 700; font-size: 15px; margin: 0; }
+  .cb__close { background: none; border: 0; font-size: 22px; cursor: pointer; color: #222; line-height: 1; }
+  .cb__msg { margin: 0 0 14px; }
+  .cb__cats { margin-bottom: 14px; }
+  .cb__cat { background: #f2f2f2; border-radius: 6px; margin-bottom: 8px; padding: 8px 12px; }
+  .cb__cat summary { display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-weight: 700; list-style: none; }
+  .cb__cat summary::-webkit-details-marker { display: none; }
+  .cb__cat p { margin: 8px 0 2px; }
+  .cb__always { color: #1e73be; font-weight: 400; }
+  .cb__switch input { width: 34px; height: 18px; appearance: none; background: #ccc; border-radius: 9px; position: relative; cursor: pointer; margin: 0; }
+  .cb__switch input::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: left .2s; }
+  .cb__switch input:checked { background: #1e73be; }
+  .cb__switch input:checked::after { left: 18px; }
+  .cb__btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .cb__btn { background: #f9f9f9; border: 1px solid #f2f2f2; color: #222; border-radius: 6px; padding: 10px 8px; font: inherit; font-size: 15px; cursor: pointer; }
+  .cb__btn--accept { background: #1e73be; border-color: #1e73be; color: #fff; }
+  .cb__btn[data-cb='save'] { grid-column: 1 / -1; }
+  .cb__btn[hidden] { display: none; }
+  .cb__links { display: flex; gap: 16px; justify-content: center; margin: 12px 0 0; font-size: 12px; }
+  .cb__links a { color: #222; text-decoration: underline; }
+  .cb-reopen { position: fixed; right: 40px; bottom: 0; z-index: 999; background: #f2f2f2; color: #222; border: 0; border-radius: 6px 6px 0 0; padding: 7px 14px; font: 13px var(--font); cursor: pointer; box-shadow: 0 0 6px rgba(0,0,0,.3); }
+  @media (max-width: 767px) { .cb { right: 10px; bottom: 10px; max-width: calc(100vw - 20px); } .cb__btns { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  type Consent = { preferences: boolean; statistics: boolean; marketing: boolean };
+  const KEY = 'aerocom_consent_v1';
+  const banner = document.getElementById('cookie-banner')!;
+  const reopen = document.getElementById('cookie-reopen')!;
+  const cats = banner.querySelector<HTMLElement>('.cb__cats')!;
+  const boxes = banner.querySelectorAll<HTMLInputElement>('input[data-cat]');
+  const btnSave = banner.querySelector<HTMLButtonElement>('[data-cb="save"]')!;
+
+  function apply(c: Consent) {
+    const g = (v: boolean) => (v ? 'granted' : 'denied');
+    (window as any).gtag?.('consent', 'update', {
+      functionality_storage: 'granted',
+      personalization_storage: g(c.preferences),
+      analytics_storage: g(c.statistics),
+      ad_storage: g(c.marketing),
+      ad_user_data: g(c.marketing),
+      ad_personalization: g(c.marketing),
+    });
+    (window as any).dataLayer?.push({ event: 'consent_update', consent: c });
+  }
+  function save(c: Consent) {
+    try { localStorage.setItem(KEY, JSON.stringify({ ...c, ts: Date.now() })); } catch {}
+    apply(c);
+    banner.hidden = true;
+    reopen.hidden = false;
+  }
+  function stored(): Consent | null {
+    try { const v = localStorage.getItem(KEY); return v ? JSON.parse(v) : null; } catch { return null; }
+  }
+
+  const s = stored();
+  if (s) { reopen.hidden = false; } else { banner.hidden = false; }
+
+  banner.addEventListener('click', (e) => {
+    const a = (e.target as HTMLElement).closest<HTMLElement>('[data-cb]')?.dataset.cb;
+    if (!a) return;
+    if (a === 'accept') save({ preferences: true, statistics: true, marketing: true });
+    if (a === 'deny') save({ preferences: false, statistics: false, marketing: false });
+    if (a === 'prefs') { cats.hidden = false; btnSave.hidden = false; }
+    if (a === 'save') {
+      const c: any = {};
+      boxes.forEach((b) => (c[b.dataset.cat!] = b.checked));
+      save(c);
+    }
+  });
+  reopen.addEventListener('click', () => {
+    const c = stored();
+    boxes.forEach((b) => (b.checked = !!(c as any)?.[b.dataset.cat!]));
+    banner.hidden = false;
+    reopen.hidden = true;
+  });
+</script>

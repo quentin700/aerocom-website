@@ -1,0 +1,6 @@
+# L'adresse de test ne doit pas être indexée par Google
+https://aerocom-website.aerocom-be.workers.dev/*
+  X-Robots-Tag: noindex
+
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable

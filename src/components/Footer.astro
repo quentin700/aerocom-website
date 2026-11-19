@@ -1,0 +1,100 @@
+---
+import { Image } from 'astro:assets';
+import { layoutContent } from '../lib/content';
+import { img } from '../lib/img';
+import { UI } from '../lib/ui';
+import type { Lang } from '../lib/routes';
+import ShortForm from './ShortForm.astro';
+import Castaar from '../assets/castaar.svg?raw';
+
+interface Props { lang: Lang; variant?: 'form' | 'map' }
+const { lang, variant = 'form' } = Astro.props;
+const L = layoutContent(lang);
+const [phoneMail, address, vat, legal, kicker] = L.footer_texts as string[];
+const social: [string, string][] = L.social;
+const mapSrc = 'https://maps.google.com/maps?q=Aerocom%20Belgium%2C%20Groot-Bijgaarden&t=m&z=14&output=embed&iwloc=near';
+---
+<footer class={`ft stack ${variant === 'map' ? 'ft--map' : ''}`}>
+  <div class="wrap ft__grid">
+    {variant === 'map' && (
+      <div class="ft__map">
+        <button class="ft__map-btn" type="button" data-src={mapSrc}>{UI[lang].mapLoad}</button>
+      </div>
+    )}
+    <div class="ft__info">
+      {variant === 'form' && <h2 class="title-xl ft__title">{L.footer_title}</h2>}
+      <div class="ft__contact rich" set:html={phoneMail} />
+      <div class="ft__address rich" set:html={address} />
+      <Image src={img('logo-aerocom-rood.svg')} alt="Aerocom" class="ft__logo" width={300} />
+      <div class="rich" set:html={vat} />
+      <ul class="ft__social">
+        {social.map(([href, name]) => (
+          <li>
+            <a href={href} target="_blank" rel="noopener" aria-label={name.replace('-in', '')}>
+              {name.startsWith('Instagram') ? (
+                <svg viewBox="0 0 448 512" aria-hidden="true"><path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z"/></svg>
+              ) : (
+                <svg viewBox="0 0 448 512" aria-hidden="true"><path d="M100.28 448H7.4V148.9h92.88zM53.79 108.1C24.09 108.1 0 83.5 0 53.8a53.79 53.79 0 0 1 107.58 0c0 29.7-24.1 54.3-53.79 54.3zM447.9 448h-92.68V302.4c0-34.7-.7-79.2-48.29-79.2-48.29 0-55.69 37.7-55.69 77.1V448h-92.78V148.9h89.08v40.8h1.3c12.4-23.5 42.69-48.3 87.88-48.3 94 0 111.28 61.9 111.28 142.3V448z"/></svg>
+              )}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div class="ft__legal">
+        <span class="rich" set:html={legal.replace(/^<p>|<\/p>$/g, '')} />
+        <a class="ft__castaar" href="https://www.castaar.com/" rel="sponsored nofollow" target="_blank" aria-label="Castaar" set:html={Castaar} />
+      </div>
+    </div>
+    {variant === 'form' && (
+      <div class="ft__form">
+        <div class="ft__kicker rich" set:html={kicker} />
+        <ShortForm lang={lang} />
+      </div>
+    )}
+  </div>
+</footer>
+
+<style>
+  .ft { padding: 120px 0 100px; z-index: 30; }
+  .ft__grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 130px; }
+  .ft__title { margin-bottom: 60px; }
+  .ft__contact { color: var(--red); font-weight: 900; text-transform: uppercase; font-size: 15px; line-height: 1.25em; margin-bottom: 50px; }
+  .ft__contact :global(a) { color: var(--red); text-decoration: none; }
+  .ft__contact :global(a:hover) { color: var(--white); }
+  .ft__address { font-size: 16px; margin-bottom: 70px; }
+  .ft__address :global(strong) { font-weight: 900; }
+  .ft__address :global(a) { text-decoration: none; }
+  .ft__logo { width: 300px; max-width: 80%; margin-bottom: 18px; }
+  .ft__social { list-style: none; display: flex; gap: 12px; padding: 0; margin: 14px 0; }
+  .ft__social svg { width: 22px; height: 22px; fill: currentColor; display: block; }
+  .ft__legal { display: flex; align-items: center; gap: 6px; font-size: 16px; }
+  .ft__legal :global(a) { text-decoration: none; }
+  .ft__castaar :global(svg) { width: 70px; height: auto; display: block; fill: currentColor; }
+  .ft__form { padding-top: 190px; }
+  .ft__kicker { font-weight: 900; text-transform: uppercase; font-size: 16px; line-height: 1.2em; margin-bottom: 30px; }
+  .ft--map .ft__grid { align-items: stretch; }
+  .ft--map .ft__info { padding-top: 60px; }
+  .ft__map { min-height: 420px; background: #111; display: flex; align-items: center; justify-content: center; }
+  .ft__map :global(iframe) { width: 100%; height: 100%; min-height: 420px; border: 0; }
+  .ft__map-btn { background: none; border: 2px solid var(--white); color: var(--white); font: inherit; font-weight: 900; text-transform: uppercase; font-size: 14px; padding: 10px 16px; cursor: pointer; }
+  .ft__map-btn:hover { border-color: var(--red); color: var(--red); }
+  @media (max-width: 1024px) { .ft__grid { column-gap: 60px; } }
+  @media (max-width: 767px) {
+    .ft { padding: 80px 0 60px; }
+    .ft__grid { grid-template-columns: 1fr; }
+    .ft__form { padding-top: 50px; }
+    .ft__address { margin-bottom: 40px; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.ft__map-btn').forEach((b) => {
+    b.addEventListener('click', () => {
+      const f = document.createElement('iframe');
+      f.src = b.dataset.src!;
+      f.title = 'Google Maps';
+      f.loading = 'lazy';
+      b.replaceWith(f);
+    });
+  });
+</script>

@@ -1,0 +1,29 @@
+---
+import { getImage, Image } from 'astro:assets';
+import { img } from '../lib/img';
+
+interface Props {
+  bg: string;            // nom du fichier image de fond
+  title: string;         // HTML du titre h1
+  logo?: string;         // logo affiché en bas à gauche
+  position?: string;     // position de l'image de fond
+}
+const { bg, title, logo = 'logo-aerocom-rood.svg', position = 'center center' } = Astro.props;
+const src = img(bg);
+const large = await getImage({ src, width: 2000, format: 'webp', quality: 72 });
+const small = await getImage({ src, width: 900, format: 'webp', quality: 70 });
+---
+<section class="hero" style={`--bg-l:url(${large.src});--bg-s:url(${small.src});background-position:${position}`}>
+  <div class="wrap hero__inner fade-up fade-up--d1">
+    <h1 set:html={title} />
+    <slot />
+  </div>
+  <div class="wrap fade-up fade-up--d2">
+    <Image src={img(logo)} alt="Aerocom" class="hero__logo" width={300} loading="eager" />
+  </div>
+</section>
+
+<style>
+  .hero { background-image: var(--bg-l); }
+  @media (max-width: 767px) { .hero { background-image: var(--bg-s); } }
+</style>
