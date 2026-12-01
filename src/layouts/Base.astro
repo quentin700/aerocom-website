@@ -9,6 +9,7 @@ import CookieBanner from '../components/CookieBanner.astro';
 import { ROUTES, LANGS, HREFLANG, type Lang, type PageKey } from '../lib/routes';
 import { pageContent } from '../lib/content';
 import { UI } from '../lib/ui';
+import { TURNSTILE_SITE_KEY } from '../lib/config';
 
 interface Props { lang: Lang; page: PageKey; footer?: 'form' | 'map' }
 const { lang, page, footer = 'form' } = Astro.props;
@@ -71,13 +72,34 @@ const GTM_ID = 'GTM-M7MFBVF8';
     </main>
     <Footer lang={lang} variant={footer} />
     <CookieBanner lang={lang} />
+    {TURNSTILE_SITE_KEY && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
     <script>
-      // Formulaires : l'envoi sera branché plus tard (Cloudflare + Turnstile).
+      // Formulaires : envoi vers /api/contact (Worker Cloudflare → Microsoft Graph → info@aerocom.be)
       document.querySelectorAll<HTMLFormElement>('.js-form').forEach((f) => {
-        f.addEventListener('submit', (e) => {
+        const msgs = JSON.parse(f.dataset.msg || '{}');
+        const out = f.querySelector<HTMLElement>('.form__msg');
+        const btn = f.querySelector<HTMLButtonElement>('button[type="submit"]');
+        const say = (t: string, ok = false) => { if (out) { out.textContent = t; out.dataset.state = ok ? 'ok' : 'err'; } };
+        f.addEventListener('submit', async (e) => {
           e.preventDefault();
-          const msg = f.querySelector('.form__msg');
-          if (msg) msg.textContent = f.dataset.pending || '';
+          if (!f.checkValidity()) { say(msgs.required); f.reportValidity(); return; }
+          const data = new FormData(f);
+          data.set('page', location.href);
+          btn && (btn.disabled = true);
+          say(msgs.sending, true);
+          try {
+            const r = await fetch(f.action, { method: 'POST', body: data });
+            const d = await r.json().catch(() => ({}));
+            if (r.ok && d.ok) {
+              f.reset();
+              say(msgs.ok, true);
+              (window as any).dataLayer?.push({ event: 'form_submit_success', form_type: data.get('form') });
+            } else {
+              say(d.error === 'required' ? msgs.required : msgs.error);
+            }
+          } catch { say(msgs.error); }
+          (window as any).turnstile?.reset?.(f.querySelector('.cf-turnstile'));
+          btn && (btn.disabled = false);
         });
       });
     </script>

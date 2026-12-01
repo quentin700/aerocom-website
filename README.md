@@ -30,9 +30,20 @@ Chaque `git push` sur `main` déclenche un déploiement automatique sur Cloudfla
 
 Les URLs sont identiques à celles du site WordPress : aucune redirection nécessaire pour les 21 pages.
 
+## Formulaires
+
+Les deux formulaires envoient vers `/api/contact` (fichier `worker/index.js`), qui vérifie l'anti-spam
+puis envoie l'email via Microsoft Graph depuis la boîte partagée `info@aerocom.be` vers `info@aerocom.be`
+(application Entra « aerocom.be Website - Forms », droit Mail.Send limité à info@ via RBAC).
+
+Secrets à enregistrer dans Cloudflare (Worker → Settings → Variables and Secrets, type « Secret ») :
+- `MS_CLIENT_SECRET` : secret client de l'application Microsoft (expire après 24 mois : penser à le renouveler)
+- `TURNSTILE_SECRET` : clé secrète du widget Turnstile
+
+La clé publique Turnstile se met dans `src/lib/config.ts`.
+
 ## Reste à faire avant la mise en ligne
 
-- Brancher l'envoi des formulaires (Cloudflare + Turnstile).
 - Valider les contenus avec Aerocom (titres, mentions, bandeau cookies).
 - Mettre à jour la politique cookies (texte actuel généré par Complianz pour WordPress).
 - Pointer `www.aerocom.be` et `aerocom.be` vers ce Worker dans Cloudflare.

@@ -143,3 +143,6 @@ h1, h2, h3 { margin: 0; font-weight: 900; text-transform: uppercase; line-height
 .form__submit { justify-self: end; background: none; border: 0; color: var(--white); font: inherit; font-weight: 900; text-transform: uppercase; cursor: pointer; padding: 6px 0; }
 .form__submit:hover { color: var(--red); }
 .form__msg { font-size: .9em; min-height: 1.3em; }
+.form__msg[data-state='ok'] { color: var(--white); }
+.form__msg[data-state='err'] { color: #ff5a66; }
+.form__submit:disabled { opacity: .5; cursor: wait; }

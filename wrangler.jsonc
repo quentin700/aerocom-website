@@ -1,10 +1,21 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "aerocom-website",
+  "main": "worker/index.js",
   "compatibility_date": "2026-11-18",
   "observability": { "enabled": true },
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "404-page"
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  // Identifiants non secrets. Les secrets (MS_CLIENT_SECRET, TURNSTILE_SECRET)
+  // sont enregistrés dans Cloudflare : Worker → Settings → Variables and Secrets.
+  "vars": {
+    "MS_TENANT_ID": "6a2384ce-6018-4849-954c-7ce6161ebe5c",
+    "MS_CLIENT_ID": "75c39c97-3dbd-4369-8d54-008c930cbc1f",
+    "MAIL_FROM": "info@aerocom.be",
+    "MAIL_TO": "info@aerocom.be"
   }
 }
