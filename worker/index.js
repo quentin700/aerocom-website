@@ -113,7 +113,7 @@ async function handleContact(request, env) {
   try {
     await sendMail(env, { subject: 'Nouveau message de "Aerocom"', html, replyTo: { address: data.email, name: data.name } });
   } catch (e) {
-    console.error(e);
+    console.error('ERREUR FORMULAIRE: ' + (e && e.message ? e.message : e));
     return json({ ok: false, error: 'send' }, 502);
   }
   return json({ ok: true });
