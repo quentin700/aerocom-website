@@ -44,7 +44,7 @@ async function graphToken(env) {
     }),
   });
   const d = await r.json();
-  if (!r.ok || !d.access_token) throw new Error(`Token Microsoft refusé : ${d.error || r.status} ${d.error_description || ''}`);
+  if (!r.ok || !d.access_token) throw new Error(`Token Microsoft refusé (secret reçu : ${(env.MS_CLIENT_SECRET || '').length} caractères) :${d.error || r.status} ${d.error_description || ''}`);
   tokenCache = { value: d.access_token, exp: Date.now() + (d.expires_in - 120) * 1000 };
   return d.access_token;
 }
