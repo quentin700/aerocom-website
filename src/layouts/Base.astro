@@ -18,6 +18,8 @@ const meta = pageContent(page, lang)._meta as Record<string, string>;
 const site = Astro.site!.origin;
 const canonical = site + ROUTES[page][lang];
 const GTM_ID = 'GTM-M7MFBVF8';
+// Balise Google de l'ancien site (Site Kit) → propriété GA4 G-NVQHZ47MS4
+const GTAG_ID = 'GT-NB9BQ3VF';
 ---
 <!doctype html>
 <html lang={lang}>
@@ -59,6 +61,12 @@ const GTM_ID = 'GTM-M7MFBVF8';
           });
         }
       } catch (e) {}
+    </script>
+    <!-- Google Analytics 4 : même balise que l'ancien site (Site Kit), soumise au Consent Mode ci-dessus -->
+    <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${GTAG_ID}`}></script>
+    <script is:inline define:vars={{ GTAG_ID }}>
+      gtag('js', new Date());
+      gtag('config', GTAG_ID);
     </script>
     <!-- Google Tag Manager (même conteneur que le site actuel) -->
     <script is:inline define:vars={{ GTM_ID }}>
