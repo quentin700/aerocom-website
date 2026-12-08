@@ -8,6 +8,9 @@ import type { Lang } from '../../lib/routes';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
+// Vitesse de l'effet de mouvement de la 2e image : 50 en NL, 40 en FR/EN (réglages WordPress).
+const speed2 = lang === 'nl' ? 50 : 40;
+const mfx = (speed: number) => JSON.stringify({ type: 'element', range: 'viewport', devices: ['widescreen', 'desktop', 'tablet'], translateY: { speed, direction: 'negative', affectedRange: { start: 0, end: 100 } }, opacity: { direction: 'out-in', level: 10, range: { start: 0, end: 10 } } });
 const c = pageContent('about', lang);
 const img1 = await getImage({ src: img('transport-oplossingen-op-maat-BW.jpg'), width: 1200, format: 'webp' });
 const img2 = await getImage({ src: img('elk-bedrijf-elk-project-BW.jpg'), width: 1200, format: 'webp' });
@@ -16,62 +19,84 @@ const logos = ['uz', 'uz-leuven', 'saint-luc', 'maria-middelares', 'ghdc', 'bmw'
 const ext: Record<string, string> = { 'top-interieur': 'jpg', 'imelda-ziekenhous': 'jpg', 'chc-groupe-sante': 'jpg', brugman: 'jpg', 'az-sint-jan': 'jpg', 'az-alma': 'jpg' };
 ---
 <Base lang={lang} page="about">
-  <Hero bg="Groep-scaled-e1764070041922.jpg" title={c.hero_title.html} position="center top" />
+  <Hero variant="about" bg="Groep-scaled-e1764070041922.jpg" title={c.hero_title.html} />
 
-  <section class="half stack">
-    <div class="half__text">
+  <!-- 02834a4 -->
+  <section class="sx sx--1 no-easing e-invisible anim-fast" data-anim="fadeIn" data-sticky="widescreen desktop tablet">
+    <div class="sx__text">
       <h2 class="title-xl" set:html={c.s1_title.html} />
+      <div class="sx__spacer hide-mobile"></div>
       <div class="rich" set:html={c.s1_text.html} />
-      <div class="btns"><a class="btn" href={c.s1_btn.href}>{c.s1_btn.text}</a></div>
+      <div class="sx__spacer hide-mobile"></div>
+      <div><a class="btn" href={c.s1_btn.href}>{c.s1_btn.text}</a></div>
     </div>
-    <div class="half__img" style={`background-image:url(${img1.src})`} />
+    <div class="sx__img" style={`background-image:url(${img1.src})`} data-mfx={mfx(10)}></div>
   </section>
+  <div class="sx-gap hide-mobile" data-sticky="widescreen desktop tablet mobile" aria-hidden="true"></div>
 
-  <section class="half half--rev stack">
-    <div class="half__img" style={`background-image:url(${img2.src})`} />
-    <div class="half__text half__text--card">
+  <!-- bcf8d09 -->
+  <section class:list={["sx sx--2 e-invisible anim-fast", { "no-easing": lang !== "en" }]} data-anim="fadeIn" data-sticky="widescreen desktop tablet">
+    <div class="sx__img" style={`background-image:url(${img2.src})`} data-mfx={mfx(speed2)}></div>
+    <div class="sx__text">
       <h2 class="title-xl" set:html={c.s2_title.html} />
+      <div class="sx__spacer hide-mobile"></div>
       <div class="rich" set:html={c.s2_text.html} />
-      <div class="btns">
-        <a class="btn" href={c.s2_btn1.href}>{c.s2_btn1.text}</a>
-        <a class="btn" href={c.s2_btn2.href}>{c.s2_btn2.text}</a>
-      </div>
+      <div class="sx__spacer hide-mobile"></div>
+      <div><a class="btn" href={c.s2_btn1.href}>{c.s2_btn1.text}</a></div>
+      <div><a class="btn" href={c.s2_btn2.href}>{c.s2_btn2.text}</a></div>
     </div>
   </section>
+  <div class="sx-gap hide-mobile" data-sticky="widescreen desktop tablet mobile" aria-hidden="true"></div>
 
-  <section class="clients light stack">
-    <div class="wrap">
-      <h2 class="title-xl" set:html={c.clients_title.html} />
-      <div class="rich clients__text" set:html={c.clients_text.html} />
-      <ul class="gallery">
-        {logos.map((l) => (
-          <li><Image src={img(`logo-${l}.${ext[l] ?? 'png'}`)} alt={l.replace(/-/g, ' ')} width={300} /></li>
-        ))}
-      </ul>
+  <!-- 92d9585 -->
+  <section class="kl light" data-sticky="widescreen desktop">
+    <div class="kl__box">
+      <div class="kl__inner">
+        <h2 class="title-xl" set:html={c.clients_title.html} />
+        <div class="rich" set:html={c.clients_text.html} />
+        <div class:list={["gallery", { "gallery--fr": lang === "fr" }]}>
+          {logos.map((l) => (
+            <div class="gallery__item"><Image src={img(`logo-${l}.${ext[l] ?? 'png'}`)} alt={`logo-${l}`} width={300} class="gallery__img" /></div>
+          ))}
+        </div>
+      </div>
     </div>
   </section>
 </Base>
 
 <style>
-  .half { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; z-index: 11; }
-  .half__text { padding: 120px 100px 120px var(--side); display: flex; flex-direction: column; justify-content: center; }
-  .half__text .rich { margin-top: 2.2em; max-width: 30em; font-size: 16px; }
-  .half__img { background: #111 center / cover no-repeat; min-height: 60vh; }
-  .half--rev { z-index: 12; }
-  .half__text--card { padding: 120px var(--side) 120px 100px; background: var(--dark); box-shadow: 0 0 40px rgba(0,0,0,.5); }
-  .clients { z-index: 13; padding: 120px 0 140px; text-align: center; }
-  .clients__text { max-width: 900px; margin: 1.4em auto 50px; font-size: 16px; }
-  .gallery { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
-  .gallery img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; }
+  @media (max-width: 767px) { .hide-mobile { display: none !important; } }
+
+  .sx { position: relative; display: flex; flex-direction: row; min-height: 100vh; overflow: hidden; box-shadow: 0 0 50px 0 #000; }
+  .sx--1 { z-index: 25; }
+  .sx--2 { z-index: 30; overflow: visible; box-shadow: none; }
+  .sx__text { position: relative; z-index: 1; width: 50%; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; gap: 20px; align-self: center; padding: 0 100px; background: var(--dark); box-shadow: 0 0 50px 0 #000; }
+  .sx__spacer { height: 30px; }
+  .sx__img { position: relative; z-index: 0; width: 50%; padding: 10px; background: center center / cover no-repeat; box-shadow: 0 0 50px 0 #000; }
+  .sx-gap { position: relative; z-index: 0; min-height: 50vh; }
   @media (max-width: 1024px) {
-    .half__text, .half__text--card { padding: 80px 40px; }
-    .gallery { grid-template-columns: repeat(4, 1fr); gap: 30px; }
+    .sx__text { padding: 30px 50px; }
   }
   @media (max-width: 767px) {
-    .half { grid-template-columns: 1fr; min-height: 0; }
-    .half--rev .half__img { order: 2; }
-    .half__text, .half__text--card { padding: 70px var(--side); }
-    .gallery { grid-template-columns: repeat(2, 1fr); }
-    .clients { padding: 80px 0; }
+    .sx { flex-direction: column; flex-wrap: wrap; min-height: 10vh; }
+    .sx--2 { flex-direction: column-reverse; }
+    .sx__text, .sx__img { width: 100%; }
+    .sx__text { min-height: 10vh; padding: 30px; }
+    .sx--2 .sx__text { padding: 100px 30px 30px; }
+    .sx__img { min-height: 50vh; }
   }
+
+  /* Klanten (92d9585 / 0f1094e / galerie 976c57d) */
+  .kl { position: relative; z-index: 50; display: flex; flex-direction: column; justify-content: center; min-height: 100vh; padding: 10px; box-shadow: 0 0 50px 0 #000; }
+  .kl__box { padding: 0 10px; }
+  .kl__inner { max-width: 1140px; margin: 0 auto; padding: 10px 0; display: flex; flex-direction: column; gap: 20px; text-align: center; }
+  .gallery { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+  .gallery__item { position: relative; overflow: hidden; }
+  .gallery__img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: center; }
+  /* Points de rupture propres à la galerie Elementor (E-Gallery : innerWidth < 1024 / < 767) */
+  @media (max-width: 1023.98px) { .gallery { grid-template-columns: repeat(4, 1fr); gap: 30px; } }
+  @media (max-width: 766.98px) { .gallery { grid-template-columns: repeat(2, 1fr); } }
+  /* FR : 2 colonnes et 10 px d'écart sur tablette et mobile */
+  @media (max-width: 1023.98px) { .gallery--fr { grid-template-columns: repeat(2, 1fr); gap: 10px; } }
+  @media (max-width: 767px) { .kl__box { margin-top: 50px; } }
 </style>

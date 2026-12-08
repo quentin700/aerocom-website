@@ -1,6 +1,6 @@
 ---
 import { Image } from 'astro:assets';
-import { layoutContent } from '../lib/content';
+import { layoutContent, pageContent } from '../lib/content';
 import { img } from '../lib/img';
 import { UI } from '../lib/ui';
 import type { Lang } from '../lib/routes';
@@ -10,11 +10,21 @@ import Castaar from '../assets/castaar.svg?raw';
 interface Props { lang: Lang; variant?: 'form' | 'map' }
 const { lang, variant = 'form' } = Astro.props;
 const L = layoutContent(lang);
-const [phoneMail, address, vat, legal, kicker] = L.footer_texts as string[];
-const social: [string, string][] = L.social;
+const [phoneMail, footerAddress, vat, legal, kicker] = L.footer_texts as string[];
+// La page Contact a ses propres blocs sur WordPress (texte d'adresse et LinkedIn parfois différents) : on les reprend tels quels.
+const CONTACT_LINKEDIN: Record<Lang, string> = {
+  nl: 'https://www.linkedin.com/company/aerocom-belgium/',
+  fr: 'https://www.linkedin.com/company/aerocom-gmbh-&-co.',
+  en: 'https://www.linkedin.com/company/aerocom-gmbh-&-co.',
+};
+const address = variant === 'map' ? (pageContent('contact', lang).address.html as string) : footerAddress;
+const social: [string, string][] = variant === 'map'
+  ? [[L.social[0][0], 'Instagram'], [CONTACT_LINKEDIN[lang], 'Linkedin-in']]
+  : L.social;
 const mapSrc = 'https://maps.google.com/maps?q=Aerocom%20Belgium%2C%20Groot-Bijgaarden&t=m&z=14&output=embed&iwloc=near';
 ---
-<footer class={`ft stack ${variant === 'map' ? 'ft--map' : ''}`}>
+<footer class={`ft ${variant === 'map' ? 'ft--map' : ''}`}>
+  {variant === 'form' && <div class="wrap"><h2 class="title-xl ft__title">{L.footer_title}</h2></div>}
   <div class="wrap ft__grid">
     {variant === 'map' && (
       <div class="ft__map">
@@ -22,15 +32,15 @@ const mapSrc = 'https://maps.google.com/maps?q=Aerocom%20Belgium%2C%20Groot-Bijg
       </div>
     )}
     <div class="ft__info">
-      {variant === 'form' && <h2 class="title-xl ft__title">{L.footer_title}</h2>}
       <div class="ft__contact rich" set:html={phoneMail} />
       <div class="ft__address rich" set:html={address} />
-      <Image src={img('logo-aerocom-rood.svg')} alt="Aerocom" class="ft__logo" width={300} />
-      <div class="rich" set:html={vat} />
+      {variant === 'form' && <Image src={img('logo-aerocom-rood.svg')} alt="Aerocom" class="ft__logo" width={298} height={45} />}
+      <div class="rich ft__vat" set:html={vat} />
       <ul class="ft__social">
         {social.map(([href, name]) => (
           <li>
-            <a href={href} target="_blank" rel="noopener" aria-label={name.replace('-in', '')}>
+            <a href={href} target="_blank" rel="noopener">
+              <span class="sr-only">{name}</span>
               {name.startsWith('Instagram') ? (
                 <svg viewBox="0 0 448 512" aria-hidden="true"><path d="M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z"/></svg>
               ) : (
@@ -46,7 +56,7 @@ const mapSrc = 'https://maps.google.com/maps?q=Aerocom%20Belgium%2C%20Groot-Bijg
       </div>
     </div>
     {variant === 'form' && (
-      <div class="ft__form">
+      <div class="ft__form hide-mobile">
         <div class="ft__kicker rich" set:html={kicker} />
         <ShortForm lang={lang} />
       </div>
@@ -55,35 +65,47 @@ const mapSrc = 'https://maps.google.com/maps?q=Aerocom%20Belgium%2C%20Groot-Bijg
 </footer>
 
 <style>
-  .ft { padding: 120px 0 100px; z-index: 30; }
-  .ft__grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 130px; }
-  .ft__title { margin-bottom: 60px; }
-  .ft__contact { color: var(--red); font-weight: 900; text-transform: uppercase; font-size: 15px; line-height: 1.25em; margin-bottom: 50px; }
+  /* Pied de page (a59c13f) : mêmes dimensions que le modèle Elementor */
+  .ft { position: relative; z-index: 200; background: var(--dark); box-shadow: 0 0 50px 0 #000; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 100px 0; }
+  .ft__title { margin-bottom: 20px; }
+  .ft__grid { display: flex; gap: 100px; }
+  .ft__info, .ft__form { flex: 1 1 0; min-width: 0; }
+  .ft__info { padding-top: 30px; }
+  .ft__info, .ft__form { display: flex; flex-direction: column; align-items: flex-start; }
+  .ft__info > :global(*), .ft__form > :global(*) { width: 100%; }
+  .ft__info > .ft__logo { width: 298px; }
+  .ft__form { gap: 20px; }
+  .ft__contact { color: var(--red); font-weight: 900; text-transform: uppercase; margin-bottom: 50px; }
+  .ft__contact :global(p), .ft__contact :global(p:last-child) { margin: 0; }
   .ft__contact :global(a) { color: var(--red); text-decoration: none; }
   .ft__contact :global(a:hover) { color: var(--white); }
-  .ft__address { font-size: 16px; margin-bottom: 70px; }
+  .ft__address { margin-bottom: 150px; }
+  .ft__vat :global(p) { margin-bottom: .9rem; }
   .ft__address :global(strong) { font-weight: 900; }
   .ft__address :global(a) { text-decoration: none; }
-  .ft__logo { width: 300px; max-width: 80%; margin-bottom: 18px; }
-  .ft__social { list-style: none; display: flex; gap: 12px; padding: 0; margin: 14px 0; }
-  .ft__social svg { width: 22px; height: 22px; fill: currentColor; display: block; }
-  .ft__legal { display: flex; align-items: center; gap: 6px; font-size: 16px; }
+  .ft__logo { width: 298px; height: 45px; margin-bottom: 30px; }
+  .ft__social { list-style: none; display: flex; gap: 10px; padding: 0; margin: 0 0 10px; }
+  .ft__social a { display: block; color: var(--white); }
+  .ft__social a:hover { color: var(--red); }
+  .ft__social svg { width: 25px; height: 25px; fill: currentColor; display: block; }
+  .ft__legal { display: flex; align-items: center; gap: 6px; }
+  .ft__legal :global(p), .ft__legal :global(p:last-child) { margin: 0; }
   .ft__legal :global(a) { text-decoration: none; }
-  .ft__castaar :global(svg) { width: 70px; height: auto; display: block; fill: currentColor; }
-  .ft__form { padding-top: 190px; }
-  .ft__kicker { font-weight: 900; text-transform: uppercase; font-size: 16px; line-height: 1.2em; margin-bottom: 30px; }
+  .ft__castaar { margin-top: -2px; }
+  .ft__castaar :global(svg) { height: 10px; width: auto; display: block; fill: currentColor; }
+  .ft__kicker { font-weight: 900; text-transform: uppercase; }
+  .ft__form :global(form) { margin-top: 20px; }
   .ft--map .ft__grid { align-items: stretch; }
   .ft--map .ft__info { padding-top: 60px; }
   .ft__map { min-height: 420px; background: #111; display: flex; align-items: center; justify-content: center; }
   .ft__map :global(iframe) { width: 100%; height: 100%; min-height: 420px; border: 0; }
   .ft__map-btn { background: none; border: 2px solid var(--white); color: var(--white); font: inherit; font-weight: 900; text-transform: uppercase; font-size: 14px; padding: 10px 16px; cursor: pointer; }
   .ft__map-btn:hover { border-color: var(--red); color: var(--red); }
-  @media (max-width: 1024px) { .ft__grid { column-gap: 60px; } }
   @media (max-width: 767px) {
-    .ft { padding: 80px 0 60px; }
-    .ft__grid { grid-template-columns: 1fr; }
-    .ft__form { padding-top: 50px; }
-    .ft__address { margin-bottom: 40px; }
+    .ft { padding: 50px 0; }
+    .ft__grid { flex-direction: column; gap: 0; }
+    .ft__address { margin-bottom: 100px; }
+    .hide-mobile { display: none !important; }
   }
 </style>
 

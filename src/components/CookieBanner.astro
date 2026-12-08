@@ -1,90 +1,151 @@
 ---
-// Bandeau cookies : remplace Complianz. Textes repris tels quels du bandeau actuel
-// (en néerlandais sur les trois langues, comme aujourd'hui).
-// Fonctionne avec Google Consent Mode v2 : tout est refusé par défaut,
-// GTM ne reçoit le consentement qu'après le choix du visiteur.
-import { ROUTES, type Lang } from '../lib/routes';
-import { UI } from '../lib/ui';
+/*
+ * Bandeau cookies — même HTML et même feuille de style que le bandeau Complianz du site WordPress
+ * (textes en néerlandais sur les trois langues, comme aujourd'hui), avec le même comportement :
+ * Accepteren / Weigeren / Bekijk voorkeuren, croix = fermer sans accepter, onglet « Beheer toestemming ».
+ * Le choix est transmis à Google Consent Mode v2 (refus par défaut).
+ */
+import type { Lang } from '../lib/routes';
+import '../styles/complianz-banner.css';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const cats = [
-  { key: 'functional', title: 'Functioneel', always: true, desc: 'De technische opslag of toegang is strikt noodzakelijk voor het legitieme doel het gebruik mogelijk te maken van een specifieke dienst waarom de abonnee of gebruiker uitdrukkelijk heeft gevraagd, of met als enig doel de uitvoering van de transmissie van een communicatie over een elektronisch communicatienetwerk.' },
-  { key: 'preferences', title: 'Voorkeuren', desc: 'De technische opslag of toegang is noodzakelijk voor het legitieme doel voorkeuren op te slaan die niet door de abonnee of gebruiker zijn aangevraagd.' },
-  { key: 'statistics', title: 'Statistieken', desc: 'De technische opslag of toegang die uitsluitend voor statistische doeleinden wordt gebruikt. De technische opslag of toegang die uitsluitend wordt gebruikt voor anonieme statistische doeleinden. Zonder dagvaarding, vrijwillige naleving door uw Internet Service Provider, of aanvullende gegevens van een derde partij, kan informatie die alleen voor dit doel wordt opgeslagen of opgehaald gewoonlijk niet worden gebruikt om je te identificeren.' },
-  { key: 'marketing', title: 'Marketing', desc: 'De technische opslag of toegang is nodig om gebruikersprofielen op te stellen voor het verzenden van reclame, of om de gebruiker op een website of over verschillende websites te volgen voor soortgelijke marketingdoeleinden.' },
-];
+const TXT = {
+  nl: { close: 'Dialoogvenster sluiten', always: 'Altijd actief', cookieUrl: '/cookiebeleid/', cookieTitle: 'Cookiebeleid', privacyUrl: '/privacybeleid/', privacyTitle: 'Privacybeleid' },
+  fr: { close: 'Fermer la boîte de dialogue', always: 'Toujours activé', cookieUrl: '/fr/cookie-policy/', cookieTitle: 'Cookie policy', privacyUrl: '/fr/politique-de-confidentialite/', privacyTitle: 'Politique de confidentialité' },
+  en: { close: 'Close dialog', always: 'Always active', cookieUrl: '/en/cookie-policy/', cookieTitle: 'Cookie Policy', privacyUrl: '/en/privacy-policy/', privacyTitle: 'Privacy Policy' },
+} as const;
+const T = TXT[lang];
 ---
-<div class="cb" id="cookie-banner" role="dialog" aria-labelledby="cb-title" aria-modal="false" hidden>
-  <div class="cb__head">
-    <p class="cb__title" id="cb-title">Beheer cookie toestemming</p>
-    <button class="cb__close" type="button" data-cb="deny" aria-label="Sluiten">×</button>
-  </div>
-  <p class="cb__msg">Om de beste ervaringen te bieden, gebruiken wij technologieën zoals cookies om informatie over je apparaat op te slaan en/of te raadplegen. Door in te stemmen met deze technologieën kunnen wij gegevens zoals surfgedrag of unieke ID's op deze site verwerken. Als je geen toestemming geeft of uw toestemming intrekt, kan dit een nadelige invloed hebben op bepaalde functies en mogelijkheden.</p>
-  <div class="cb__cats" hidden>
-    {cats.map((c) => (
-      <details class="cb__cat">
-        <summary>
-          <span>{c.title}</span>
-          {c.always ? <span class="cb__always">Altijd actief</span> : (
-            <label class="cb__switch" onclick="event.stopPropagation()">
-              <input type="checkbox" data-cat={c.key} />
-              <span class="sr-only">{c.title}</span>
-            </label>
-          )}
-        </summary>
-        <p>{c.desc}</p>
-      </details>
-    ))}
-  </div>
-  <div class="cb__btns">
-    <button class="cb__btn cb__btn--accept" type="button" data-cb="accept">Accepteren</button>
-    <button class="cb__btn" type="button" data-cb="deny">Weigeren</button>
-    <button class="cb__btn" type="button" data-cb="prefs">Bekijk voorkeuren</button>
-    <button class="cb__btn" type="button" data-cb="save" hidden>Voorkeuren bewaren</button>
-  </div>
-  <p class="cb__links">
-    <a href={ROUTES.cookie[lang]}>Cookiebeleid</a>
-    <a href={ROUTES.privacy[lang]}>Privacyverklaring</a>
-  </p>
-</div>
-<button class="cb-reopen" type="button" id="cookie-reopen" hidden>{UI[lang].manageConsent}</button>
+<div id="cmplz-cookiebanner-container"><div id="cmplz-cookiebanner-1-optin" class="cmplz-cookiebanner banner-1 bottom-right-view-preferences optin cmplz-bottom-right cmplz-categories-type-view-preferences cmplz-hidden" aria-modal="true" data-nosnippet="true" role="dialog" aria-live="polite" aria-labelledby="cmplz-header-1-optin" aria-describedby="cmplz-message-1-optin">
+	<div class="cmplz-header">
+		<div class="cmplz-logo"></div>
+		<div class="cmplz-title" id="cmplz-header-1-optin">Beheer cookie toestemming</div>
+		<div class="cmplz-close" tabindex="0" role="button" aria-label={T.close}>
+			<svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="times" class="svg-inline--fa fa-times fa-w-11" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 352 512"><path d="M242.72 256l100.07-100.07c12.28-12.28 12.28-32.19 0-44.48l-22.24-22.24c-12.28-12.28-32.19-12.28-44.48 0L176 189.28 75.93 89.21c-12.28-12.28-32.19-12.28-44.48 0L9.21 111.45c-12.28 12.28-12.28 32.19 0 44.48L109.28 256 9.21 356.07c-12.28 12.28-12.28 32.19 0 44.48l22.24 22.24c12.28 12.28 32.2 12.28 44.48 0L176 322.72l100.07 100.07c12.28 12.28 32.2 12.28 44.48 0l22.24-22.24c12.28-12.28 12.28-32.19 0-44.48L242.72 256z" fill="currentColor"></path></svg>
+		</div>
+	</div>
 
-<style>
-  .cb { position: fixed; right: 20px; bottom: 20px; z-index: 1000; width: 526px; max-width: calc(100vw - 40px); max-height: calc(100vh - 40px); overflow: auto; background: #fff; color: #222; border-radius: 12px; box-shadow: 0 0 10px rgba(0,0,0,.4); padding: 20px; font-size: 13px; line-height: 1.5; }
-  .cb[hidden], .cb-reopen[hidden] { display: none; }
-  .cb__head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-  .cb__title { font-weight: 700; font-size: 15px; margin: 0; }
-  .cb__close { background: none; border: 0; font-size: 22px; cursor: pointer; color: #222; line-height: 1; }
-  .cb__msg { margin: 0 0 14px; }
-  .cb__cats { margin-bottom: 14px; }
-  .cb__cat { background: #f2f2f2; border-radius: 6px; margin-bottom: 8px; padding: 8px 12px; }
-  .cb__cat summary { display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-weight: 700; list-style: none; }
-  .cb__cat summary::-webkit-details-marker { display: none; }
-  .cb__cat p { margin: 8px 0 2px; }
-  .cb__always { color: #1e73be; font-weight: 400; }
-  .cb__switch input { width: 34px; height: 18px; appearance: none; background: #ccc; border-radius: 9px; position: relative; cursor: pointer; margin: 0; }
-  .cb__switch input::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: left .2s; }
-  .cb__switch input:checked { background: #1e73be; }
-  .cb__switch input:checked::after { left: 18px; }
-  .cb__btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .cb__btn { background: #f9f9f9; border: 1px solid #f2f2f2; color: #222; border-radius: 6px; padding: 10px 8px; font: inherit; font-size: 15px; cursor: pointer; }
-  .cb__btn--accept { background: #1e73be; border-color: #1e73be; color: #fff; }
-  .cb__btn[data-cb='save'] { grid-column: 1 / -1; }
-  .cb__btn[hidden] { display: none; }
-  .cb__links { display: flex; gap: 16px; justify-content: center; margin: 12px 0 0; font-size: 12px; }
-  .cb__links a { color: #222; text-decoration: underline; }
-  .cb-reopen { position: fixed; right: 40px; bottom: 0; z-index: 999; background: #f2f2f2; color: #222; border: 0; border-radius: 6px 6px 0 0; padding: 7px 14px; font: 13px var(--font); cursor: pointer; box-shadow: 0 0 6px rgba(0,0,0,.3); }
-  @media (max-width: 767px) { .cb { right: 10px; bottom: 10px; max-width: calc(100vw - 20px); } .cb__btns { grid-template-columns: 1fr; } }
-</style>
+	<div class="cmplz-divider cmplz-divider-header"></div>
+	<div class="cmplz-body">
+		<div class="cmplz-message" id="cmplz-message-1-optin">Om de beste ervaringen te bieden, gebruiken wij technologieën zoals cookies om informatie over je apparaat op te slaan en/of te raadplegen. Door in te stemmen met deze technologieën kunnen wij gegevens zoals surfgedrag of unieke ID's op deze site verwerken. Als je geen toestemming geeft of uw toestemming intrekt, kan dit een nadelige invloed hebben op bepaalde functies en mogelijkheden.</div>
+		
+		<div class="cmplz-categories">
+			<div class="cmplz-category cmplz-functional">
+				<div class="cmplz-category-header">
+					<span class="cmplz-category-title" id="cmplz-title-functional-1-optin">Functioneel</span>
+					<span class="cmplz-always-active">
+						<span class="cmplz-banner-checkbox">
+							<input type="checkbox" id="cmplz-functional-optin" data-category="cmplz_functional" class="cmplz-consent-checkbox cmplz-functional" size="40" value="1">
+							<label class="cmplz-label" for="cmplz-functional-optin"><span class="screen-reader-text">Functioneel</span></label>
+						</span>
+						{T.always}					</span>
+					<button class="cmplz-category-toggle" aria-expanded="false" aria-controls="cmplz-desc-functional-1-optin" aria-labelledby="cmplz-title-functional-1-optin">
+						<span class="cmplz-icon cmplz-open">
+							<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" height="18"><path d="M224 416c-8.188 0-16.38-3.125-22.62-9.375l-192-192c-12.5-12.5-12.5-32.75 0-45.25s32.75-12.5 45.25 0L224 338.8l169.4-169.4c12.5-12.5 32.75-12.5 45.25 0s12.5 32.75 0 45.25l-192 192C240.4 412.9 232.2 416 224 416z"></path></svg>
+						</span>
+					</button>
+				</div>
+				<div class="cmplz-description" id="cmplz-desc-functional-1-optin" hidden="">
+					<span class="cmplz-description-functional">De technische opslag of toegang is strikt noodzakelijk voor het legitieme doel het gebruik mogelijk te maken van een specifieke dienst waarom de abonnee of gebruiker uitdrukkelijk heeft gevraagd, of met als enig doel de uitvoering van de transmissie van een communicatie over een elektronisch communicatienetwerk.</span>
+				</div>
+			</div>
+
+			<div class="cmplz-category cmplz-preferences">
+				<div class="cmplz-category-header">
+					<span class="cmplz-category-title" id="cmplz-title-preferences-1-optin">Voorkeuren</span>
+					<span class="cmplz-banner-checkbox">
+						<input type="checkbox" id="cmplz-preferences-optin" data-category="cmplz_preferences" class="cmplz-consent-checkbox cmplz-preferences" size="40" value="1">
+						<label class="cmplz-label" for="cmplz-preferences-optin"><span class="screen-reader-text">Voorkeuren</span></label>
+					</span>
+					<button class="cmplz-category-toggle" aria-expanded="false" aria-controls="cmplz-desc-preferences-1-optin" aria-labelledby="cmplz-title-preferences-1-optin">
+						<span class="cmplz-icon cmplz-open">
+							<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" height="18"><path d="M224 416c-8.188 0-16.38-3.125-22.62-9.375l-192-192c-12.5-12.5-12.5-32.75 0-45.25s32.75-12.5 45.25 0L224 338.8l169.4-169.4c12.5-12.5 32.75-12.5 45.25 0s12.5 32.75 0 45.25l-192 192C240.4 412.9 232.2 416 224 416z"></path></svg>
+						</span>
+					</button>
+				</div>
+				<div class="cmplz-description" id="cmplz-desc-preferences-1-optin" hidden="">
+					<span class="cmplz-description-preferences">De technische opslag of toegang is noodzakelijk voor het legitieme doel voorkeuren op te slaan die niet door de abonnee of gebruiker zijn aangevraagd.</span>
+				</div>
+			</div>
+
+			<div class="cmplz-category cmplz-statistics">
+				<div class="cmplz-category-header">
+					<span class="cmplz-category-title" id="cmplz-title-statistics-1-optin">Statistieken</span>
+					<span class="cmplz-banner-checkbox">
+						<input type="checkbox" id="cmplz-statistics-optin" data-category="cmplz_statistics" class="cmplz-consent-checkbox cmplz-statistics" size="40" value="1">
+						<label class="cmplz-label" for="cmplz-statistics-optin"><span class="screen-reader-text">Statistieken</span></label>
+					</span>
+					<button class="cmplz-category-toggle" aria-expanded="false" aria-controls="cmplz-desc-statistics-1-optin" aria-labelledby="cmplz-title-statistics-1-optin">
+						<span class="cmplz-icon cmplz-open">
+							<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" height="18"><path d="M224 416c-8.188 0-16.38-3.125-22.62-9.375l-192-192c-12.5-12.5-12.5-32.75 0-45.25s32.75-12.5 45.25 0L224 338.8l169.4-169.4c12.5-12.5 32.75-12.5 45.25 0s12.5 32.75 0 45.25l-192 192C240.4 412.9 232.2 416 224 416z"></path></svg>
+						</span>
+					</button>
+				</div>
+				<div class="cmplz-description" id="cmplz-desc-statistics-1-optin" hidden="">
+					<span class="cmplz-description-statistics">De technische opslag of toegang die uitsluitend voor statistische doeleinden wordt gebruikt.</span>
+					<span class="cmplz-description-statistics-anonymous">De technische opslag of toegang die uitsluitend wordt gebruikt voor anonieme statistische doeleinden. Zonder dagvaarding, vrijwillige naleving door uw Internet Service Provider, of aanvullende gegevens van een derde partij, kan informatie die alleen voor dit doel wordt opgeslagen of opgehaald gewoonlijk niet worden gebruikt om je te identificeren.</span>
+				</div>
+			</div>
+
+			<div class="cmplz-category cmplz-marketing">
+				<div class="cmplz-category-header">
+					<span class="cmplz-category-title" id="cmplz-title-marketing-1-optin">Marketing</span>
+					<span class="cmplz-banner-checkbox">
+						<input type="checkbox" id="cmplz-marketing-optin" data-category="cmplz_marketing" class="cmplz-consent-checkbox cmplz-marketing" size="40" value="1">
+						<label class="cmplz-label" for="cmplz-marketing-optin"><span class="screen-reader-text">Marketing</span></label>
+					</span>
+					<button class="cmplz-category-toggle" aria-expanded="false" aria-controls="cmplz-desc-marketing-1-optin" aria-labelledby="cmplz-title-marketing-1-optin">
+						<span class="cmplz-icon cmplz-open">
+							<svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" height="18"><path d="M224 416c-8.188 0-16.38-3.125-22.62-9.375l-192-192c-12.5-12.5-12.5-32.75 0-45.25s32.75-12.5 45.25 0L224 338.8l169.4-169.4c12.5-12.5 32.75-12.5 45.25 0s12.5 32.75 0 45.25l-192 192C240.4 412.9 232.2 416 224 416z"></path></svg>
+						</span>
+					</button>
+				</div>
+				<div class="cmplz-description" id="cmplz-desc-marketing-1-optin" hidden="">
+					<span class="cmplz-description-marketing">De technische opslag of toegang is nodig om gebruikersprofielen op te stellen voor het verzenden van reclame, of om de gebruiker op een website of over verschillende websites te volgen voor soortgelijke marketingdoeleinden.</span>
+				</div>
+			</div>
+		</div>
+			</div>
+
+	<div class="cmplz-links cmplz-information">
+		<ul>
+			<li><a class="cmplz-link cmplz-manage-options cookie-statement" href={`${T.cookieUrl}#cmplz-manage-consent-container`} data-relative_url="#cmplz-manage-consent-container">Beheer opties</a></li>
+			<li><a class="cmplz-link cmplz-manage-third-parties cookie-statement" href={`${T.cookieUrl}#cmplz-cookies-overview`} data-relative_url="#cmplz-cookies-overview">Beheer diensten</a></li>
+			<li><a class="cmplz-link cmplz-manage-vendors tcf cookie-statement" href={`${T.cookieUrl}#cmplz-tcf-wrapper`} data-relative_url="#cmplz-tcf-wrapper">Beheer {"{vendor_count}"} leveranciers</a></li>
+			<li><a class="cmplz-link cmplz-external cmplz-read-more-purposes tcf" target="_blank" rel="noopener noreferrer nofollow" href="https://cookiedatabase.org/tcf/purposes/" aria-label="Lees meer over TCF-doelen op Cookie Database">Lees meer over deze doeleinden</a></li>
+		</ul>
+			</div>
+
+	<div class="cmplz-divider cmplz-footer"></div>
+
+	<div class="cmplz-buttons">
+		<button class="cmplz-btn cmplz-accept">Accepteren</button>
+		<button class="cmplz-btn cmplz-deny">Weigeren</button>
+		<button class="cmplz-btn cmplz-view-preferences">Bekijk voorkeuren</button>
+		<button class="cmplz-btn cmplz-save-preferences">Voorkeuren bewaren</button>
+		<a class="cmplz-btn cmplz-manage-options tcf cookie-statement" href={`${T.cookieUrl}#cmplz-manage-consent-container`} data-relative_url="#cmplz-manage-consent-container">Bekijk voorkeuren</a>
+			</div>
+
+
+	<div class="cmplz-documents cmplz-links">
+		<ul>
+			<li><a class="cmplz-link cookie-statement" href={T.cookieUrl} data-relative_url="">{T.cookieTitle}</a></li>
+			<li><a class="cmplz-link privacy-statement" href={T.privacyUrl} data-relative_url="">{T.privacyTitle}</a></li>
+			<li><a class="cmplz-link impressum cmplz-hidden" href="#" data-relative_url="">{"{title}"}</a></li>
+		</ul>
+			</div>
+</div>
+</div>
+<div id="cmplz-manage-consent" data-nosnippet="true"><button class="cmplz-btn cmplz-hidden cmplz-manage-consent manage-consent-1" aria-haspopup="dialog" aria-controls="cmplz-cookiebanner-1-optin">Beheer toestemming</button></div>
 
 <script>
+  // Comportement repris de complianz.js (bannière « optin ») + Google Consent Mode.
   type Consent = { preferences: boolean; statistics: boolean; marketing: boolean };
   const KEY = 'aerocom_consent_v1';
-  const banner = document.getElementById('cookie-banner')!;
-  const reopen = document.getElementById('cookie-reopen')!;
-  const cats = banner.querySelector<HTMLElement>('.cb__cats')!;
-  const boxes = banner.querySelectorAll<HTMLInputElement>('input[data-cat]');
-  const btnSave = banner.querySelector<HTMLButtonElement>('[data-cb="save"]')!;
+  const STATUS = 'aerocom_banner_status';
+  const banner = document.getElementById('cmplz-cookiebanner-1-optin')!;
+  const manage = document.querySelector<HTMLButtonElement>('#cmplz-manage-consent .cmplz-manage-consent')!;
+  const q = (s: string) => banner.querySelector<HTMLElement>(s)!;
 
   function apply(c: Consent) {
     const g = (v: boolean) => (v ? 'granted' : 'denied');
@@ -98,35 +159,76 @@ const cats = [
     });
     (window as any).dataLayer?.push({ event: 'consent_update', consent: c });
   }
-  function save(c: Consent) {
-    try { localStorage.setItem(KEY, JSON.stringify({ ...c, ts: Date.now() })); } catch {}
-    apply(c);
-    banner.hidden = true;
-    reopen.hidden = false;
-  }
   function stored(): Consent | null {
     try { const v = localStorage.getItem(KEY); return v ? JSON.parse(v) : null; } catch { return null; }
   }
+  function store(c: Consent) {
+    try { localStorage.setItem(KEY, JSON.stringify({ ...c, ts: Date.now() })); } catch {}
+    apply(c);
+  }
+  function getStatus() { try { return localStorage.getItem(STATUS) || (stored() ? 'dismissed' : ''); } catch { return ''; } }
 
-  const s = stored();
-  if (s) { reopen.hidden = false; } else { banner.hidden = false; }
+  // Piège du focus dans le bandeau ouvert (comme Complianz)
+  const focusables = () => [...banner.querySelectorAll<HTMLElement>('button, [href], input, [tabindex]:not([tabindex="-1"])')].filter((e) => e.offsetParent !== null);
+  function trap(e: KeyboardEvent) {
+    if (e.key !== 'Tab') return;
+    const f = focusables(); if (!f.length) return;
+    if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+  }
+  function setStatus(s: 'show' | 'dismissed') {
+    try { localStorage.setItem(STATUS, s); } catch {}
+    const other = s === 'show' ? 'dismissed' : 'show';
+    banner.classList.remove('cmplz-' + other); banner.classList.add('cmplz-' + s);
+    manage.classList.add('cmplz-' + other); manage.classList.remove('cmplz-' + s);
+    if (s === 'show') { document.addEventListener('keydown', trap); q('.cmplz-close').focus(); }
+    else document.removeEventListener('keydown', trap);
+  }
+  function syncBoxes() {
+    const c = stored();
+    (['preferences', 'statistics', 'marketing'] as const).forEach((k) => {
+      const b = banner.querySelector<HTMLInputElement>('input.cmplz-' + k); if (b) b.checked = !!c?.[k];
+    });
+  }
 
-  banner.addEventListener('click', (e) => {
-    const a = (e.target as HTMLElement).closest<HTMLElement>('[data-cb]')?.dataset.cb;
-    if (!a) return;
-    if (a === 'accept') save({ preferences: true, statistics: true, marketing: true });
-    if (a === 'deny') save({ preferences: false, statistics: false, marketing: false });
-    if (a === 'prefs') { cats.hidden = false; btnSave.hidden = false; }
-    if (a === 'save') {
-      const c: any = {};
-      boxes.forEach((b) => (c[b.dataset.cat!] = b.checked));
-      save(c);
+  syncBoxes();
+  banner.classList.remove('cmplz-hidden');
+  manage.classList.remove('cmplz-hidden');
+  setStatus(getStatus() === 'dismissed' ? 'dismissed' : 'show');
+
+  q('.cmplz-accept').addEventListener('click', (e) => {
+    e.preventDefault();
+    setTimeout(() => { store({ preferences: true, statistics: true, marketing: true }); syncBoxes(); setStatus('dismissed'); }, 0);
+  });
+  q('.cmplz-deny').addEventListener('click', (e) => {
+    e.preventDefault();
+    setStatus('dismissed'); store({ preferences: false, statistics: false, marketing: false }); syncBoxes();
+  });
+  q('.cmplz-save-preferences').addEventListener('click', () => {
+    const v = (k: string) => !!banner.querySelector<HTMLInputElement>('input.cmplz-' + k)?.checked;
+    store({ preferences: v('preferences'), statistics: v('statistics'), marketing: v('marketing') });
+    setStatus('dismissed');
+  });
+  q('.cmplz-close').addEventListener('click', () => setStatus('dismissed'));
+  q('.cmplz-close').addEventListener('keydown', (e) => { const k = (e as KeyboardEvent).key; if (k === 'Enter' || k === ' ') { e.preventDefault(); setStatus('dismissed'); } });
+  q('.cmplz-view-preferences').addEventListener('click', () => {
+    const cats = q('.cmplz-categories');
+    if (cats.classList.contains('cmplz-fade-in')) {
+      banner.classList.remove('cmplz-categories-visible'); cats.classList.remove('cmplz-fade-in');
+      q('.cmplz-view-preferences').style.display = 'block'; q('.cmplz-save-preferences').style.display = 'none';
+    } else {
+      banner.classList.add('cmplz-categories-visible'); cats.classList.add('cmplz-fade-in');
+      q('.cmplz-view-preferences').style.display = 'none'; q('.cmplz-save-preferences').style.display = 'block';
+      banner.querySelector<HTMLElement>('.cmplz-categories .cmplz-category .cmplz-category-toggle')?.focus();
     }
   });
-  reopen.addEventListener('click', () => {
-    const c = stored();
-    boxes.forEach((b) => (b.checked = !!(c as any)?.[b.dataset.cat!]));
-    banner.hidden = false;
-    reopen.hidden = true;
-  });
+  banner.querySelectorAll<HTMLButtonElement>('.cmplz-category-toggle').forEach((t) =>
+    t.addEventListener('click', () => {
+      const open = t.getAttribute('aria-expanded') === 'true';
+      t.setAttribute('aria-expanded', String(!open));
+      const d = t.closest('.cmplz-category')?.querySelector<HTMLElement>('.cmplz-description');
+      if (d) d.hidden = open;
+    }),
+  );
+  manage.addEventListener('click', (e) => { e.preventDefault(); syncBoxes(); setStatus('show'); });
 </script>

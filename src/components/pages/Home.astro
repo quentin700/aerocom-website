@@ -13,168 +13,218 @@ const c = pageContent('home', lang);
 const flows = [1, 2, 3].map((i) => ({ title: c[`flow${i}_title`].html, text: c[`flow${i}_text`].html, btn: c[`flow${i}_btn`] }));
 const ctas = ['cta_design', 'cta_install', 'cta_service'].map((k) => c[k]);
 const ctaImgs = await Promise.all(ctas.map((x) => getImage({ src: wpImg(x.bg[0]), width: 600, format: 'webp' })));
-const tube = await getImage({ src: img('buis-top-2.png'), width: 400, format: 'webp' });
+const tube = await getImage({ src: img('buis-top-2.png'), format: 'png' });
+const cart = await getImage({ src: img('buis-binnen-3.png'), format: 'png' });
+const band = await getImage({ src: img('home-marktleiders.jpg'), width: 2000, format: 'webp' });
 const aos = await getImage({ src: img('automatisch-ontlaad-station.jpg'), width: 1000, format: 'webp' });
 ---
 <Base lang={lang} page="home">
-  <Hero bg="bg-intro.jpg" title={c.hero_title.html}>
+  <Hero variant="home" bg="bg-intro.jpg" title={c.hero_title.html} sticky="widescreen desktop tablet mobile">
     <a class="btn btn--lg" href={c.hero_btn.href}>{c.hero_btn.text}</a>
   </Hero>
 
-  <!-- « Let's go with the flow » : les trois textes se succèdent au défilement (desktop) -->
-  <section class="flow stack" data-flow>
-    <div class="flow__pin">
-      <div class="wrap flow__grid">
-        <div class="flow__list">
-          {flows.map((f, i) => (
-            <div class="flow__item" data-i={i}>
+  <!-- « Let's go with the flow » : liste animée au défilement (GSAP + ScrollTrigger, identique au site WordPress) -->
+  <section class="list" style={`--cart:url(${cart.src});--tube:url(${tube.src})`}
+    data-mfx='{"type":"background","range":"viewport","devices":["widescreen","desktop","tablet","mobile"],"translateY":{"speed":9,"affectedRange":{"start":0,"end":100}}}'>
+    <div class="list__overlay" aria-hidden="true"></div>
+    <div class="list-inner">
+      <div class="list-item half hide-tablet hide-mobile"><div class="li__l"><div class="li__in li__in--half"></div></div><div class="li__r hide-mobile"></div></div>
+      <div class="list-item half hide-tablet hide-mobile"><div class="li__l"><div class="li__in li__in--half"></div></div><div class="li__r hide-mobile"></div></div>
+      {flows.map((f, i) => (
+        <div class="list-item">
+          <div class="li__l">
+            <div class:list={['li__in', { 'li__in--last': i === flows.length - 1 }]}>
               <h2 class="title-xl" set:html={f.title} />
-              <div class="rich flow__text" set:html={f.text} />
-              <div class="btns"><a class="btn" href={f.btn.href}>{f.btn.text}</a></div>
+              <div class="rich li__text" set:html={f.text} />
+              <div class="li__spacer"></div>
+              <div><a class="btn" href={f.btn.href}>{f.btn.text}</a></div>
             </div>
-          ))}
+          </div>
+          <div class="li__r hide-mobile"></div>
         </div>
-        <div class="flow__tube" aria-hidden="true" style={`--tube:url(${tube.src})`}>
-          <Image src={img('buis-binnen-3.png')} alt="" width={400} class="flow__cartridge" />
-        </div>
-      </div>
+      ))}
     </div>
   </section>
 
-  <section class="how stack stack--sticky">
-    <div class="wrap">
-      <h2 class="title-xl how__title" set:html={c.how_title.html} />
-      <div class="rich how__text" set:html={c.how_text.html} />
+  <section class:list={["how", `how--${lang}`]} data-sticky="widescreen desktop tablet">
+    <div class="how__col">
+      <div class="how__head">
+        <h2 class="title-xl how__title" set:html={c.how_title.html} />
+        <div class="rich how__text" set:html={c.how_text.html} />
+      </div>
       <div class="how__ctas">
         {ctas.map((x, i) => (
-          <a class="how__cta" href={x.href}>
-            <span class="how__bg" style={`background-image:url(${ctaImgs[i].src})`} />
-            <span class="how__label">{x.title}</span>
-          </a>
+          <div class="how__item">
+            <div class="how__w">
+              <a class="how__cta" href={x.href}>
+                <span class="how__bgw"><span class="how__bg" style={`background-image:url(${ctaImgs[i].src})`} /></span>
+                <span class="how__content"><span class="how__label">{x.title}</span></span>
+              </a>
+            </div>
+          </div>
         ))}
       </div>
     </div>
   </section>
+  <div class="gap hide-mobile" aria-hidden="true"></div>
 
-  <section class="aos stack stack--sticky">
-    <div class="wrap aos__grid">
-      <div class="aos__text">
-        <h2 class="title-xl" set:html={c.aos_title.html} />
-        <div class="rich" set:html={c.aos_text.html} />
-        <div class="btns">
-          <a class="btn" href={c.aos_btn1.href}>{c.aos_btn1.text}</a>
-          <a class="btn" href={c.aos_btn2.href}>{c.aos_btn2.text}</a>
-        </div>
-      </div>
-      <div class="aos__img" style={`background-image:url(${aos.src})`} role="img" aria-label="" />
+  <section class="aos" data-sticky="widescreen desktop tablet">
+    <div class="aos__text">
+      <h2 class="title-xl" set:html={c.aos_title.html} />
+      <div class="rich" set:html={c.aos_text.html} />
+      <div class="aos__spacer"></div>
+      <div><a class="btn" href={c.aos_btn1.href}>{c.aos_btn1.text}</a></div>
+      <div><a class="btn" href={c.aos_btn2.href}>{c.aos_btn2.text}</a></div>
     </div>
+    <div class="aos__img" style={`background-image:url(${aos.src})`} role="img" aria-label="" />
+  </section>
+  <div class="gap hide-mobile" aria-hidden="true"></div>
+
+  <section class="bandwrap" aria-hidden="true">
+    <div class="band" data-sticky="widescreen desktop tablet" style={`background-image:url(${band.src})`}></div>
   </section>
 
-  <section class="band stack stack--sticky" aria-hidden="true">
-    <Image src={img('home-marktleiders.jpg')} alt="" widths={[800, 1400, 2000]} sizes="100vw" class="band__img" />
-  </section>
-
-  <section class="clients light stack">
-    <div class="wrap clients__inner">
-      <h2 class="title-xl" set:html={c.clients_title.html.replace(/\n/g, '<br>')} />
+  <section class="clients light" data-sticky="widescreen desktop tablet">
+    <div class="clients__inner">
+      <h2 class="title-xl" set:html={c.clients_title.html} />
       <div class="rich clients__text" set:html={c.clients_text.html} />
+      <div class="clients__spacer"></div>
       <LogoCarousel lang={lang} logos={c.clients_carousel.imgs} />
-      <a class="btn btn--red" href={c.clients_btn.href}>{c.clients_btn.text}</a>
+      <div><a class="btn btn--red" href={c.clients_btn.href}>{c.clients_btn.text}</a></div>
     </div>
   </section>
 </Base>
 
 <style>
-  /* Flow */
-  .flow { z-index: 11; }
-  .flow__grid { display: grid; grid-template-columns: 1fr; }
-  .flow__item { padding: 90px 0 30px; }
-  .flow__item:last-child { padding-bottom: 90px; }
-  .flow__text { margin-top: 1.4em; max-width: 26em; }
-  .flow__tube { display: none; }
-  @media (min-width: 1025px) {
-    .flow { height: 300vh; }
-    .flow__pin { position: sticky; top: 0; height: 100vh; overflow: hidden; }
-    .flow__grid { height: 100%; grid-template-columns: 1fr 400px; gap: 60px; }
-    .flow__list { position: relative; height: 100%; }
-    .flow__item { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 0; opacity: 0; transition: opacity .15s linear; max-width: 520px; }
-    .flow__item[data-i='0'] { opacity: 1; }
-    .flow__tube { display: block; position: relative; height: 100%; }
-    .flow__tube::after { content: ''; position: absolute; inset: 0; background: var(--tube) center top / 100% auto repeat-y; pointer-events: none; }
-    .flow__cartridge { position: absolute; left: 0; top: 0; width: 100%; will-change: transform; }
+  .hide-tablet, .hide-mobile { }
+  @media (max-width: 1024px) and (min-width: 768px) { .hide-tablet { display: none !important; } }
+  @media (max-width: 767px) { .hide-mobile { display: none !important; } }
+
+  /* Liste « flow » (5a26085 / c4f1ade / 93c19a1) */
+  .list { position: relative; z-index: 20; height: 250vh; min-height: 100vh; display: flex; flex-direction: column; box-shadow: 0 0 50px 0 #000; }
+  .list:not(.mfx-bg), .list > :global(.mfx-container) > :global(.mfx-layer) { background: var(--dark) var(--cart) 85% 30% / auto no-repeat; }
+  .list__overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; min-height: 100vh; z-index: 1; pointer-events: none; }
+  .list__overlay::before { content: ""; position: absolute; inset: 0; background: var(--tube) 85% 0 / auto repeat-y; background-attachment: fixed; }
+  .list-inner { position: relative; z-index: 2; height: 250vh; min-height: 100vh; display: flex; flex-direction: column; }
+  .list-item { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: row; gap: 20%; padding: 0 200px; }
+  .li__l, .li__r { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+  .li__l { padding-top: 30vh; }
+  .li__in { display: flex; flex-direction: column; }
+  .li__in--half { padding-top: 50%; }
+  .li__text { margin-top: 20px; }
+  .li__spacer { height: 50px; margin: 20px 0; }
+  @media (max-width: 1024px) {
+    .list, .list-inner { height: auto !important; }
+    .list:not(.mfx-bg), .list > :global(.mfx-container) > :global(.mfx-layer) { background-size: 30% auto; }
+    .list__overlay::before { background-size: 30% auto; }
+    .list-item { position: relative; height: auto; min-height: 100%; padding: 0 50px; }
+    .li__in--last { padding: 30% 0 50%; }
+  }
+  @media (max-width: 767px) {
+    .list:not(.mfx-bg), .list > :global(.mfx-container) > :global(.mfx-layer) { background-position: 120% 30%; background-size: 50% auto; }
+    .list__overlay::before { background-position: 120% 0; background-size: 50% auto; }
+    .list-item { flex-wrap: wrap; padding: 0 30px; }
+    .li__l { flex-basis: 100%; }
   }
 
-  /* Hoe gaan we te werk */
-  .how { z-index: 12; padding: 140px 0 150px; text-align: center; }
-  .how__text { max-width: 900px; margin: 1.4em auto 0; font-size: 16px; }
-  .how__ctas { display: flex; justify-content: center; gap: 70px; margin-top: 60px; }
-  .how__cta { position: relative; width: 300px; aspect-ratio: 1; overflow: hidden; display: block; }
-  .how__bg { position: absolute; inset: 0; background: center / cover; transition: transform 1.5s; }
+  /* Hoe gaan we te werk (0eb340a) */
+  .how { position: relative; z-index: 30; background: var(--dark); box-shadow: 0 0 50px 0 #000; padding: 0 200px; display: flex; align-items: center; min-height: 100vh; text-align: center; }
+  .how__col { width: 100%; }
+  .how__head { display: flex; flex-direction: column; gap: 30px; margin: 50px auto 0; max-width: 1200px; }
+  .how__text { }
+  .how__ctas { display: flex; gap: 70px; margin-top: 50px; }
+  /* Widget « Call to action » d'Elementor (habillage « cover », zoom du fond au survol) */
+  .how__item { flex: 0 1 100%; min-width: 0; display: flex; flex-direction: column; }
+  @media (max-width: 767px) { .how__item { flex-wrap: wrap; } }
+  .how__w { max-width: 100%; }
+  .how__cta { position: relative; display: block; overflow: hidden; aspect-ratio: 1; transition: .5s; }
+  .how__bgw { position: absolute; inset: 0; z-index: 1; overflow: hidden; transition: all .4s; }
+  .how__bg { position: absolute; inset: 0; background: center / cover no-repeat; transition: transform 1000ms; }
   .how__cta:hover .how__bg { transform: scale(1.2); }
-  .how__label { position: relative; display: block; padding-top: 18px; font-weight: 900; text-transform: uppercase; font-size: 1.6em; color: var(--white); }
+  .how__content { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-content: flex-start; align-items: flex-start; width: 100%; min-height: 280px; padding: 35px; overflow: hidden; text-align: center; }
+  .how__label { display: block; width: 100%; font-weight: 900; text-transform: uppercase; font-size: 2em; line-height: 1.2; color: var(--white); }
   .how__cta:hover .how__label { color: var(--white); }
-  @media (max-width: 1024px) { .how__ctas { gap: 30px; } }
+  .gap { min-height: 50vh; }
+  @media (max-width: 1024px) {
+    .how { padding: 0 50px; }
+    .how__ctas { gap: 30px; }
+    .how__label { font-size: 1.6em; }
+  }
   @media (max-width: 767px) {
-    .how { padding: 80px 0; }
-    .how__ctas { flex-direction: column; align-items: center; }
-    .how__cta { width: 100%; max-width: 330px; }
+    .how { padding: 50px 30px; }
+    .how--nl .how__ctas { flex-direction: column; }
+    /* FR/EN : la rangée reste horizontale (avec retour à la ligne) sur mobile, comme sur WordPress */
+    .how--fr .how__ctas, .how--en .how__ctas { flex-wrap: wrap; }
+    .how--nl .how__cta, .how--fr .how__cta { aspect-ratio: auto; }
   }
 
-  /* Automatisch ontlaadstation */
-  .aos { z-index: 13; }
-  .aos__grid { display: grid; grid-template-columns: 1fr 470px; gap: 40px; min-height: 100vh; }
-  .aos__text { align-self: center; padding: 80px 0; }
-  .aos__text .rich { margin-top: 1.2em; max-width: 26em; font-size: 16px; }
-  .aos__img { background: #000 center / cover no-repeat; min-height: 100vh; }
-  @media (max-width: 1024px) { .aos__grid { grid-template-columns: 1fr 340px; } }
+  /* Ontdek het automatisch ontlaad station (29ac116) */
+  .aos { position: relative; z-index: 40; display: flex; align-items: center; gap: 100px; min-height: 100vh; padding: 0 200px; background: var(--dark); box-shadow: 0 0 50px 0 #000; }
+  .aos__text, .aos__img { flex: 1 1 0; min-width: 0; padding: 0 10px; }
+  .aos__text { display: flex; flex-direction: column; gap: 20px; }
+  .aos__text .rich { }
+  .aos__spacer { height: 50px; }
+  .aos__img { background: center / cover no-repeat; min-height: 100vh; align-self: stretch; }
+  @media (max-width: 1024px) { .aos { padding: 0 50px; } }
+  @media (max-width: 767px) { .aos__text, .aos__img { padding: 10px; } }
   @media (max-width: 767px) {
-    .aos__grid { grid-template-columns: 1fr; min-height: 0; }
-    .aos__img { min-height: 480px; }
+    .aos { flex-direction: column; flex-wrap: wrap; align-items: stretch; gap: 30px; padding: 50px 30px; }
+    .aos__text, .aos__img { flex: none; }
   }
 
-  /* Bandeau image */
-  .band { z-index: 14; height: 100vh; overflow: hidden; }
-  .band__img { width: 100%; height: 100%; object-fit: cover; }
-  @media (max-width: 767px) { .band { height: 60vh; } }
+  /* Bandeau image (1f980d5 / 5c05386) */
+  .bandwrap { position: relative; z-index: 40; display: flex; flex-direction: column; align-items: center; padding-bottom: 200px; background: var(--dark); box-shadow: 0 0 50px 0 #000; }
+  .band { position: relative; z-index: 10; width: 100%; min-height: 100vh; background: center / cover; }
+  @media (max-width: 767px) { .band { min-height: 35vh; } }
 
-  /* Klanten */
-  .clients { z-index: 15; padding: 120px 0 140px; text-align: center; }
-  .clients__text { max-width: 900px; margin: 1.4em auto 70px; font-size: 16px; }
-  .clients .btn--red { margin-top: 40px; }
-  @media (max-width: 767px) { .clients { padding: 80px 0; } }
+  /* Klanten (39eed98) */
+  .clients { position: relative; z-index: 60; display: flex; align-items: center; min-height: 100vh; padding: 0 200px; text-align: center; box-shadow: 0 0 50px 0 #000; }
+  .clients__inner { width: 100%; max-width: 1160px; margin: 0 auto; padding: 10px; display: flex; flex-direction: column; gap: 20px; }
+  .clients__text { }
+  .clients__spacer { height: 50px; }
+  @media (max-width: 1024px) { .clients { padding: 0 50px; } }
+  @media (max-width: 767px) { .clients { padding: 50px 30px; } }
 </style>
 
 <script>
-  // Effet de défilement de la section « flow » (desktop uniquement, comme sur le site actuel).
-  const sec = document.querySelector<HTMLElement>('[data-flow]');
-  if (sec) {
-    const items = [...sec.querySelectorAll<HTMLElement>('.flow__item')];
-    const cart = sec.querySelector<HTMLElement>('.flow__cartridge');
-    const mq = matchMedia('(min-width: 1025px)');
-    const n = items.length;
-    let ticking = false;
-    const update = () => {
-      ticking = false;
-      if (!mq.matches) { items.forEach((it) => (it.style.opacity = '')); if (cart) cart.style.transform = ''; return; }
-      const r = sec.getBoundingClientRect();
-      const total = r.height - innerHeight;
-      const p = Math.min(1, Math.max(0, -r.top / total));
-      items.forEach((it, i) => {
-        const center = (i + 0.5) / n;
-        let o = 1 - Math.max(0, Math.abs(p - center) * n - 0.3) / 0.2;
-        if ((i === 0 && p < center) || (i === n - 1 && p > center)) o = 1;
-        o = Math.min(1, Math.max(0, o));
-        it.style.opacity = String(o);
-        it.style.visibility = o === 0 ? 'hidden' : 'visible';
-      });
-      if (cart) {
-        const h = cart.offsetHeight;
-        cart.style.transform = `translateY(${-h * 0.6 + p * (innerHeight + h * 0.2)}px)`;
+  // Script repris tel quel du site WordPress (« Let's go with the flow ») : GSAP + ScrollTrigger.
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  (window as any).gsap = gsap;
+  (window as any).ScrollTrigger = ScrollTrigger;
+
+  function run_gsap() {
+    const gsap_loaded = setInterval(function () {
+      const screenSize = window.screen.width >= 1025;
+      if ((window as any).gsap && (window as any).ScrollTrigger && screenSize) {
+        gsap.registerPlugin(ScrollTrigger);
+        overlay_fade();
+        clearInterval(gsap_loaded);
       }
-    };
-    const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
-    addEventListener('scroll', onScroll, { passive: true });
-    addEventListener('resize', onScroll);
-    update();
+    }, 500);
+
+    function overlay_fade() {
+      ScrollTrigger.create({
+        trigger: '.list',
+        pin: '.list-inner',
+        start: 'top top',
+        end: 'bottom bottom',
+      });
+
+      const headings = gsap.utils.toArray<HTMLElement>('.list-item');
+      gsap.set(headings, { yPercent: 0, opacity: 0 });
+
+      headings.forEach((heading, i) => {
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            start: () => `top+=${(i * window.innerHeight) / 2} top`,
+            end: () => `top+=${((i + 1) * window.innerHeight) / 2} top`,
+            scrub: true,
+          },
+        });
+        tl.to(heading, { yPercent: 0, opacity: 1 }).to(heading, { yPercent: 0, opacity: 0 }, '+=1');
+      });
+    }
   }
+  if (document.getElementsByClassName('list').length > 0) run_gsap();
 </script>

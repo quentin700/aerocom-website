@@ -1,33 +1,50 @@
 ---
-// Pages juridiques (privacy / cookies) : texte repris tel quel du site actuel.
+// Pages juridiques (privacy / cookies) : même structure que la section Elementor du site WordPress.
+// Le texte de la politique de cookies est le document Complianz rendu tel quel (avec sa feuille de style).
 import Base from '../../layouts/Base.astro';
 import { pageContent } from '../../lib/content';
 import type { Lang } from '../../lib/routes';
+import cookieNl from '../../data/legal/cookie-nl.html?raw';
+import cookieFr from '../../data/legal/cookie-fr.html?raw';
+import cookieEn from '../../data/legal/cookie-en.html?raw';
+import '../../styles/complianz-document.min.css';
 
 interface Props { lang: Lang; page: 'privacy' | 'cookie' }
 const { lang, page } = Astro.props;
 const c = pageContent(page, lang);
-// Le texte des cookies venait d'un module Complianz : on retire ses éléments interactifs.
-const body = (c.body.html as string)
-  .replace(/<script[\s\S]*?<\/script>/gi, '')
-  .replace(/<style[\s\S]*?<\/style>/gi, '');
+const cookieDoc = { nl: cookieNl, fr: cookieFr, en: cookieEn }[lang];
 ---
 <Base lang={lang} page={page}>
   <section class="legal">
-    <div class="wrap">
-      <h1 class="title-xl" set:html={c.title.html} />
-      <div class="rich legal__body" set:html={body} />
+    <div class="legal__col">
+      <h2 class="title-xl" set:html={c.title.html} />
+      {page === 'cookie'
+        ? <div class="legal__shortcode" set:html={cookieDoc} />
+        : <div class="legal__body" set:html={c.body.html} />}
     </div>
   </section>
 </Base>
 
 <style>
-  .legal { padding: 220px 0 120px; }
-  .legal__body { margin-top: 50px; font-size: 16px; max-width: 900px; }
-  .legal__body :global(h2), .legal__body :global(h3), .legal__body :global(h4) { font-size: 1.2em; line-height: 1.3em; margin: 1.6em 0 .6em; text-transform: none; font-weight: 900; }
-  .legal__body :global(ul) { padding-left: 1.2em; }
-  .legal__body :global(table) { width: 100%; border-collapse: collapse; font-size: 14px; }
-  .legal__body :global(td), .legal__body :global(th) { border: 1px solid #444; padding: 6px; text-align: left; vertical-align: top; }
-  .legal__body :global(input), .legal__body :global(button), .legal__body :global(.cmplz-manage-consent-container) { display: none; }
-  @media (max-width: 767px) { .legal { padding-top: 140px; } }
+  .legal { padding: 100px 200px; }
+  .legal__col { display: flex; flex-direction: column; gap: 20px; padding: 10px; }
+  /* Styles de base du thème Hello Elementor (reset.css) appliqués au texte */
+  .legal__body :global(h1), .legal__body :global(h2), .legal__body :global(h3), .legal__body :global(h4), .legal__body :global(h5), .legal__body :global(h6) { color: inherit; font-family: inherit; font-weight: 500; line-height: 1.2; margin-block: .5rem 1rem; text-transform: none; }
+  .legal__body :global(h1) { font-size: 2.5rem; }
+  .legal__body :global(h2) { font-size: 2rem; }
+  .legal__body :global(h3) { font-size: 1.75rem; }
+  .legal__body :global(h4) { font-size: 1.5rem; }
+  .legal__body :global(h5) { font-size: 1.25rem; }
+  .legal__body :global(h6) { font-size: 1rem; }
+  .legal__body :global(p), .legal__body :global(p:last-child) { margin-block: 0 .9rem; }
+  .legal__body :global(b), .legal__body :global(strong) { font-weight: bolder; }
+  .legal__body :global(ul), .legal__body :global(ol) { margin: 0; }
+  /* Le shortcode n'a pas la typographie Elementor : police système du thème Hello Elementor */
+  .legal__shortcode { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"; }
+  .legal__shortcode :global(#cmplz-document) { max-width: none; }
+  .legal__shortcode :global(h1), .legal__shortcode :global(h2), .legal__shortcode :global(h3), .legal__shortcode :global(h4), .legal__shortcode :global(h5), .legal__shortcode :global(h6) { color: inherit; font-weight: 500; line-height: 1.2; margin-block: .5rem 1rem; text-transform: none; }
+  .legal__shortcode :global(p), .legal__shortcode :global(p:last-child) { margin-block: 0 .9rem; }
+  .legal__shortcode :global(.cmplz-hidden) { visibility: hidden !important; display: none; }
+  @media (max-width: 1024px) { .legal { padding: 100px 50px; } }
+  @media (max-width: 767px) { .legal { padding: 100px 20px; } }
 </style>

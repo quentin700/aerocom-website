@@ -1,52 +1,82 @@
 ---
+/*
+ * Carrousel de logos — reproduction du widget Elementor « Image Carousel » (63f9013) :
+ * même bibliothèque (Swiper 8.4.5) et mêmes réglages :
+ * 6 / 4 / 2 logos, espacement 40 / 40 / 30 px, défilement auto toutes les 5 s (vitesse 800 ms),
+ * en boucle, flèches rouges à l'extérieur.
+ */
 import { Image } from 'astro:assets';
 import { wpImg } from '../lib/img';
 import { UI } from '../lib/ui';
 import type { Lang } from '../lib/routes';
 interface Props { logos: [string, string][]; lang: Lang }
 const { logos, lang } = Astro.props;
+// Espacement entre logos : réglé en NL (40 / 40 / 30 px), absent en FR/EN (0) sur WordPress.
+const gap = lang === 'nl' ? [30, 40, 40] : [0, 0, 0];
 ---
-<div class="lc" data-carousel>
-  <button class="lc__arrow lc__arrow--prev" type="button" aria-label={UI[lang].prev}>
-    <svg viewBox="0 0 8 12" aria-hidden="true"><path d="M8 0v12L0 6z" /></svg>
-  </button>
-  <ul class="lc__track">
-    {logos.map(([url, alt]) => (
-      <li class="lc__slide"><Image src={wpImg(url)} alt={alt.replace(/^logo-/, '').replace(/-/g, ' ')} width={300} /></li>
-    ))}
-  </ul>
-  <button class="lc__arrow lc__arrow--next" type="button" aria-label={UI[lang].next}>
-    <svg viewBox="0 0 8 12" aria-hidden="true"><path d="M0 0v12l8-6z" /></svg>
-  </button>
+<div class="ic" data-carousel data-gap={gap.join(",")}>
+  <div class="ic__swiper swiper" role="region" aria-roledescription="carousel" dir="ltr">
+    <div class="swiper-wrapper" aria-live="off">
+      {logos.map(([url, alt], i) => (
+        <div class="swiper-slide" role="group" aria-roledescription="slide" aria-label={`${i + 1} / ${logos.length}`}>
+          <figure class="ic__fig"><Image src={wpImg(url)} alt={alt} width={300} class="ic__img" /></figure>
+        </div>
+      ))}
+    </div>
+  </div>
+  <div class="ic__btn ic__btn--prev" role="button" tabindex="0" aria-label={UI[lang].prev}>
+    <svg aria-hidden="true" viewBox="0 0 192 512"><path d="M192 127.338v257.324c0 17.818-21.543 26.741-34.142 14.142L29.196 270.142c-7.81-7.81-7.81-20.474 0-28.284l128.662-128.662c12.599-12.6 34.142-3.676 34.142 14.142z"></path></svg>
+  </div>
+  <div class="ic__btn ic__btn--next" role="button" tabindex="0" aria-label={UI[lang].next}>
+    <svg aria-hidden="true" viewBox="0 0 192 512"><path d="M0 384.662V127.338c0-17.818 21.543-26.741 34.142-14.142l128.662 128.662c7.81 7.81 7.81 20.474 0 28.284L34.142 398.804C21.543 411.404 0 402.48 0 384.662z"></path></svg>
+  </div>
 </div>
 
 <style>
-  .lc { position: relative; display: flex; align-items: center; gap: 10px; }
-  .lc__track { list-style: none; margin: 0; padding: 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; flex: 1; min-width: 0; }
-  .lc__track::-webkit-scrollbar { display: none; }
-  .lc__slide { flex: 0 0 calc(100% / 6); scroll-snap-align: start; padding: 0 10px; }
-  .lc__slide img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; }
-  .lc__arrow { background: none; border: 0; padding: 6px; cursor: pointer; flex: 0 0 auto; }
-  .lc__arrow svg { width: 8px; height: 12px; fill: var(--red); display: block; }
-  @media (max-width: 1024px) { .lc__slide { flex-basis: 25%; } }
-  @media (max-width: 767px) { .lc__slide { flex-basis: 50%; } }
+  .ic { position: relative; }
+  .ic__swiper { position: static; width: calc(100% - 60px); }
+  .ic :global(.swiper-wrapper) { display: flex; align-items: center; }
+  .ic :global(.swiper-slide) { text-align: center; }
+  .ic__fig { margin: 0; line-height: inherit; }
+  .ic__img { display: inline-block; max-width: 100%; height: auto; }
+  .ic__btn { position: absolute; top: 50%; transform: translateY(-50%); z-index: 1; display: inline-flex; cursor: pointer; font-size: 25px; color: var(--red); }
+  .ic__btn svg { width: 1em; height: 1em; fill: var(--red); }
+  .ic__btn--prev { left: 0; }
+  .ic__btn--next { right: 0; }
+  .ic:not(.is-ready) .swiper-slide { max-width: calc(100% / 6); }
 </style>
 
 <script>
-  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((c) => {
-    const track = c.querySelector<HTMLElement>('.lc__track')!;
-    const step = () => (track.firstElementChild as HTMLElement).offsetWidth;
-    const go = (dir: number) => {
-      const max = track.scrollWidth - track.clientWidth - 2;
-      if (dir > 0 && track.scrollLeft >= max) track.scrollTo({ left: 0 });
-      else if (dir < 0 && track.scrollLeft <= 0) track.scrollTo({ left: max });
-      else track.scrollBy({ left: dir * step() });
-    };
-    c.querySelector('.lc__arrow--prev')!.addEventListener('click', () => go(-1));
-    c.querySelector('.lc__arrow--next')!.addEventListener('click', () => go(1));
-    let timer = setInterval(() => go(1), 3000);
-    c.addEventListener('mouseenter', () => clearInterval(timer));
-    c.addEventListener('mouseleave', () => (timer = setInterval(() => go(1), 3000)));
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) clearInterval(timer);
+  import Swiper, { Navigation, Autoplay, A11y } from 'swiper';
+  import 'swiper/css';
+
+  // Mêmes réglages que le widget Elementor (CarouselBase.getSwiperSettings + points de rupture Elementor).
+  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((el) => {
+    const swiperEl = el.querySelector<HTMLElement>('.swiper')!;
+    const [g0, g1, g2] = (el.dataset.gap || '0,0,0').split(',').map(Number);
+    new Swiper(swiperEl, {
+      modules: [Navigation, Autoplay, A11y],
+      slidesPerView: 2,
+      slidesPerGroup: 1,
+      spaceBetween: g0,
+      loop: true,
+      speed: 800,
+      autoplay: { delay: 5000, disableOnInteraction: false },
+      navigation: {
+        prevEl: el.querySelector<HTMLElement>('.ic__btn--prev')!,
+        nextEl: el.querySelector<HTMLElement>('.ic__btn--next')!,
+      },
+      a11y: { enabled: true },
+      // Points de rupture tels qu'Elementor les transmet à Swiper (adjustConfig) : ≥767 px → 4, ≥1024 px → 6.
+      breakpoints: {
+        767: { slidesPerView: 4, slidesPerGroup: 1, spaceBetween: g1 },
+        1024: { slidesPerView: 6, slidesPerGroup: 1, spaceBetween: g2 },
+      },
+    });
+    el.classList.add('is-ready');
+    // Elementor arrête le défilement automatique quand un élément du carrousel reçoit le focus.
+    el.querySelectorAll<HTMLElement>('[tabindex], a, button').forEach((f) =>
+      f.addEventListener('focus', () => (swiperEl as any).swiper?.autoplay.stop()),
+    );
   });
 </script>

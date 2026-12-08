@@ -1,29 +1,86 @@
 ---
+/*
+ * Hero plein écran — même structure que les conteneurs Elementor du site WordPress :
+ * colonne (100vh, « space-between ») avec [bloc vide du haut] + bloc texte + bloc logo,
+ * mêmes marges en %, mêmes animations d'entrée (fadeIn lent, puis fadeInUp à 500 / 1000 ms).
+ */
 import { getImage, Image } from 'astro:assets';
 import { img } from '../lib/img';
 
+type Variant = 'home' | 'about' | 'atoz' | 'products' | 'contact';
 interface Props {
   bg: string;            // nom du fichier image de fond
   title: string;         // HTML du titre h1
   logo?: string;         // logo affiché en bas à gauche
-  position?: string;     // position de l'image de fond
+  variant: Variant;      // réglages Elementor de la page
+  sticky?: string;       // appareils où le hero reste fixé (réglage « Sticky » Elementor)
 }
-const { bg, title, logo = 'logo-aerocom-rood.svg', position = 'center center' } = Astro.props;
+const { bg, title, logo = 'logo-aerocom-rood.svg', variant, sticky } = Astro.props;
+const lang = Astro.currentLocale ?? 'nl';
 const src = img(bg);
 const large = await getImage({ src, width: 2000, format: 'webp', quality: 72 });
 const small = await getImage({ src, width: 900, format: 'webp', quality: 70 });
+// Bloc vide du haut (48c12e0, daac6a9, ae1cffe, c80152a) et colonne vide de droite (138a3de, 881d3c0)
+const hasTop = variant !== 'home';
+const right = variant === 'about' ? '30%' : variant === 'contact' ? '100%' : null;
 ---
-<section class="hero" style={`--bg-l:url(${large.src});--bg-s:url(${small.src});background-position:${position}`}>
-  <div class="wrap hero__inner fade-up fade-up--d1">
-    <h1 set:html={title} />
-    <slot />
-  </div>
-  <div class="wrap fade-up fade-up--d2">
-    <Image src={img(logo)} alt="Aerocom" class="hero__logo" width={300} loading="eager" />
+<section class:list={['hero', `hero--${variant}`, `hero--${lang}`, 'e-invisible', 'anim-slow']} data-anim="fadeIn" data-sticky={sticky} style={`--bg-l:url(${large.src});--bg-s:url(${small.src})`}>
+  <div class="hero__col">
+    {hasTop && <div class="hero__top e-invisible" data-anim="fadeInUp" data-anim-delay="1000"></div>}
+    <div class="hero__row e-invisible" data-anim="fadeInUp" data-anim-delay="500">
+      <div class="hero__text">
+        <h1 set:html={title} />
+        <slot />
+      </div>
+      {right && <div class="hero__right" style={`--w:${right}`}></div>}
+    </div>
+    <div class="hero__bottom e-invisible" data-anim="fadeInUp" data-anim-delay="1000">
+      <div class="hero__logo-in">
+        <Image src={img(logo)} alt="Aerocom" class="hero__logo" width={298} height={45} loading="eager" />
+      </div>
+    </div>
   </div>
 </section>
 
 <style>
-  .hero { background-image: var(--bg-l); }
-  @media (max-width: 767px) { .hero { background-image: var(--bg-s); } }
+  .hero { position: relative; z-index: 10; overflow: hidden; display: flex; flex-direction: column; min-height: 100vh; background: var(--black) var(--bg-l) center center / cover no-repeat; }
+  .hero__col { display: flex; flex-direction: column; justify-content: space-between; min-height: 100vh; padding: 0 var(--side); }
+  .hero__top { padding-bottom: 50px; }
+  .hero__row { display: flex; flex-direction: row; align-items: center; }
+  .hero__text { display: flex; flex-direction: column; justify-content: center; gap: 20px; padding: 10px; flex: 0 1 100%; min-width: 0; }
+  .hero__right { flex: 0 1 var(--w); padding: 10px; min-height: 20px; }
+  .hero__bottom { display: flex; align-items: flex-end; padding-bottom: 100px; }
+  .hero__logo-in { padding: 10px; width: 100%; }
+  .hero__logo { width: 298px; height: 45px; display: block; }
+  .hero h1 { font-size: var(--title-xl); line-height: 1em; text-shadow: 0 0 20px rgba(0, 0, 0, .75); }
+  .hero :global(.btn--lg) { margin-top: 30px; align-self: flex-start; }
+
+  .hero--home .hero__row { padding-top: 8%; }
+  .hero--home h1 { font-size: 4.6em; line-height: normal; line-height: 1em; text-shadow: 0 0 20px rgba(0, 0, 0, .75); }
+  .hero--about .hero__row { padding-top: 15%; }
+  .hero--about .hero__text { flex-basis: 1000px; }
+  .hero--atoz .hero__row, .hero--products .hero__row, .hero--contact .hero__row { padding: 5% 0; }
+  .hero--products .hero__bottom { filter: drop-shadow(0 0 10px rgba(0, 0, 0, .5)); }
+  .hero--contact .hero__text { flex-basis: 1000px; }
+  .hero--contact .hero__col { position: relative; }
+  .hero--contact .hero__col::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(135deg, #000 0%, #00000000 50%); opacity: 0; pointer-events: none; }
+  .hero--contact .hero__col > * { position: relative; }
+
+  @media (max-width: 1024px) {
+    .hero--home h1 { font-size: 4em; }
+  }
+  @media (max-width: 767px) {
+    .hero { background-image: var(--bg-s); }
+    .hero__row { flex-wrap: wrap; }
+    .hero__text { flex-basis: 100% !important; }
+    .hero__right { display: none; }
+    .hero--home .hero__row { padding-top: 50%; }
+    .hero--home h1 { font-size: 2.6em; }
+    .hero--about, .hero--about .hero__col { min-height: 100svh; }
+    .hero--about { background-position: bottom center; background-size: 115% auto; }
+    .hero--about .hero__row, .hero--atoz .hero__row, .hero--products .hero__row { padding: 0 0 50%; }
+    .hero--contact.hero--nl .hero__top { padding-bottom: 0; }
+    .hero--contact .hero__row { padding: 50px 0; }
+    .hero--contact .hero__col::before { opacity: .5; }
+  }
 </style>

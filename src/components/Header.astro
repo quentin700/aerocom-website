@@ -1,4 +1,10 @@
 ---
+/*
+ * En-tête — reproduction du modèle Elementor « header » du site WordPress :
+ *  - desktop : icône (accordéon EAEL) qui déplie le menu (slideDown 600 ms), puis sélecteur de langue
+ *    dont la flèche ouvre la liste des autres langues (slideDown 300 ms) ;
+ *  - tablette / mobile : menu plein écran (widget « Fullscreen Menu ») qui descend du haut.
+ */
 import { ROUTES, LANGS, type Lang, type PageKey } from '../lib/routes';
 import { layoutContent } from '../lib/content';
 import Icon from '../assets/icon-tube.svg?raw';
@@ -8,78 +14,178 @@ const { lang, page } = Astro.props;
 const menu: [string, string][] = layoutContent(lang).menu;
 const current = ROUTES[page][lang];
 const others = LANGS.filter((l) => l !== lang);
+const switchLabel: Record<Lang, string> = { nl: 'Overschakelen naar', fr: 'Passer à', en: 'Switch to' };
 ---
 <header class="hd">
-  <button class="hd__toggle" type="button" aria-expanded="false" aria-controls="hd-nav" aria-label="Menu">
-    <span class="hd__icon" set:html={Icon} />
-  </button>
+  <div class="hd__box e-invisible" data-anim="fadeInDown" data-anim-delay="500">
+    <!-- Desktop : accordéon (0dcd8ec) -->
+    <div class="hd__acc">
+      <div class="hd__acc-head" id="menu" role="button" tabindex="0" aria-expanded="false" aria-controls="hd-acc-content" aria-label="Menu">
+        <span class="hd__icon" set:html={Icon} />
+      </div>
+      <div class="hd__acc-content" id="hd-acc-content" aria-labelledby="menu">
+        {menu.map(([label, href]) => <p><a href={href}>{label}</a></p>)}
+      </div>
+    </div>
 
-  <nav id="hd-nav" class="hd__nav" aria-label="Menu">
-    <ul class="hd__menu">
-      {menu.map(([label, href]) => (
-        <li><a href={href} aria-current={href === current ? 'page' : undefined}>{label}</a></li>
-      ))}
-    </ul>
-    <ul class="hd__langs-mobile">
-      {LANGS.map((l) => (
-        <li><a href={ROUTES[page][l]} hreflang={l} lang={l} aria-current={l === lang ? 'true' : undefined}>{l.toUpperCase()}</a></li>
-      ))}
-    </ul>
-  </nav>
+    <!-- Desktop : sélecteur de langue (668aa6d) -->
+    <nav class="hd__lang" aria-label="Taal / Langue / Language">
+      <ul class="hd__lang-menu">
+        <li class="hd__lang-item">
+          <a href={current} aria-current="page" aria-controls="hd-lang-sub" aria-expanded="false"><span lang={lang}>{lang.toUpperCase()}</span></a>
+          <ul class="hd__sub" id="hd-lang-sub">
+            {others.map((l) => (
+              <li><a href={ROUTES[page][l]} hreflang={l} title={`${switchLabel[lang]} ${l.toUpperCase()}`} aria-label={`${switchLabel[lang]} ${l.toUpperCase()}`}><span lang={l}>{l.toUpperCase()}</span></a></li>
+            ))}
+          </ul>
+          <span class="hd__ind" role="button" tabindex="0" aria-label={lang.toUpperCase()}>
+            <svg aria-hidden="true" viewBox="0 0 320 512"><path d="M31.3 192h257.3c17.8 0 26.7 21.5 14.1 34.1L174.1 354.8c-7.8 7.8-20.5 7.8-28.3 0L17.2 226.1C4.6 213.5 13.5 192 31.3 192z"></path></svg>
+          </span>
+        </li>
+      </ul>
+    </nav>
 
-  <div class="hd__lang">
-    <button class="hd__lang-btn" type="button" aria-haspopup="true">{lang.toUpperCase()} <span aria-hidden="true">▾</span></button>
-    <ul class="hd__lang-list">
-      {others.map((l) => (
-        <li><a href={ROUTES[page][l]} hreflang={l} lang={l}>{l.toUpperCase()}</a></li>
-      ))}
-    </ul>
+    <!-- Tablette / mobile : menu plein écran (53b382b) -->
+    <div class="fs">
+      <button class="fs__toggle" type="button" aria-expanded="false" aria-controls="fs-menu" aria-label="Menu">
+        <span class="fs__icon" set:html={Icon} />
+      </button>
+      <div class="fs__menu" id="fs-menu">
+        <div class="fs__inner">
+          <div class="fs__box">
+            <div></div>
+            <div>
+              <ul class="fs__list">
+                {menu.map(([label, href]) => (
+                  <li class:list={{ 'is-current': href === current }}><a href={href} aria-current={href === current ? 'page' : undefined}>{label}</a></li>
+                ))}
+                {LANGS.map((l) => (
+                  <Fragment>{'\n'}<li class:list={['fs__lang', { 'is-current-lang': l === lang }]}><a href={ROUTES[page][l]} hreflang={l} aria-current={l === lang ? 'page' : undefined}><span lang={l}>{l.toUpperCase()}</span></a></li></Fragment>
+                ))}{'\n'}
+              </ul>
+            </div>
+            <div></div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </header>
 
 <style>
-  .hd { position: fixed; top: 0; left: 0; z-index: 100; width: 150px; padding: 30px 10px; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
-  .hd > * { pointer-events: auto; }
-  .hd__toggle { background: none; border: 0; padding: 0; cursor: pointer; color: var(--white); }
-  .hd__icon :global(svg) { width: 65px; height: auto; display: block; fill: currentColor; filter: drop-shadow(0 0 6px rgba(0,0,0,.5)); }
-  .hd__toggle:hover { color: var(--red); }
-  .hd__nav { display: none; }
-  .hd__nav.is-open { display: block; }
-  .hd__menu, .hd__langs-mobile, .hd__lang-list { list-style: none; margin: 0; padding: 0; }
-  .hd__menu { margin-top: 18px; text-align: center; }
-  .hd__menu a { display: block; padding: 10px 0; font-weight: 700; text-transform: uppercase; font-size: 18px; text-shadow: 0 0 10px rgba(0,0,0,.6); }
-  .hd__menu a[aria-current='page'] { color: var(--red); }
-  .hd__langs-mobile { display: none; }
-  .hd__lang { position: relative; margin-top: 22px; }
-  .hd__lang-btn { background: none; border: 0; color: var(--white); font: inherit; font-weight: 700; font-size: 16px; cursor: pointer; padding: 4px 6px; text-shadow: 0 0 10px rgba(0,0,0,.6); }
-  .hd__lang-list { display: none; position: absolute; left: 0; right: 0; top: 100%; text-align: center; }
-  .hd__lang:hover .hd__lang-list, .hd__lang:focus-within .hd__lang-list { display: block; }
-  .hd__lang-list a { display: block; padding: 4px 0; font-weight: 700; font-size: 16px; text-shadow: 0 0 10px rgba(0,0,0,.6); }
+  .hd { position: fixed; top: 0; left: 0; z-index: 500; width: 100%; pointer-events: none; filter: drop-shadow(0 0 2px rgba(28, 28, 28, .7)); }
+  .hd__box { width: 150px; padding: 10px; display: flex; flex-direction: column; align-items: center; pointer-events: all; }
 
-  /* Tablette et mobile : menu plein écran */
+  /* Accordéon du menu (desktop) */
+  .hd__acc { width: 100%; margin-top: 20px; }
+  .hd__acc-head { position: relative; display: block; text-align: center; cursor: pointer; outline: 0; font-size: 0; line-height: 0; }
+  .hd__acc-head::after { content: ''; position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; z-index: 100; }
+  .hd__icon { display: inline-block; margin: 0; line-height: 0; color: var(--white); animation: hd-rotate 5s infinite; }
+  .hd__icon :global(svg) { display: block; width: 60px; height: 60px; margin: 10px auto; fill: currentColor; }
+  @keyframes hd-rotate { 0% { transform: rotate(0deg); } 20% { transform: rotate(180deg); } 100% { transform: rotate(180deg); } }
+  .hd__acc-content { display: none; overflow: hidden; color: var(--white); font-weight: 700; text-transform: uppercase; }
+  .hd__acc-content p { margin: 0 0 .9rem; text-align: center; line-height: 1.7; }
+
+  /* Sélecteur de langue (desktop) */
+  .hd__lang { margin-top: 20px; }
+  .hd__lang-menu, .hd__sub { list-style: none; margin: 0; padding: 0; }
+  .hd__lang-item { position: relative; text-align: center; }
+  .hd__lang a { display: block; color: var(--white); font-size: 18px; font-weight: 700; text-transform: uppercase; line-height: 1.2em; }
+  .hd__lang-item:hover > a, .hd__sub li:hover > a { color: var(--red); }
+  .hd__sub { display: none; overflow: hidden; }
+  .hd__ind { position: absolute; top: 10px; left: 100%; width: 28px; height: 18px; display: flex; align-items: center; justify-content: center; cursor: pointer; transform: translateY(-50%); }
+  .hd__ind::after { content: ''; position: absolute; width: 100%; height: 100%; right: 100%; top: 0; }
+  .hd__ind svg { display: block; width: 18px; height: 18px; fill: var(--white); transition: transform 300ms; }
+  .hd__ind:hover svg { fill: var(--red); }
+  .hd__ind.is-open svg { transform: rotate(180deg); }
+
+  /* Menu plein écran (tablette / mobile) */
+  .fs { display: none; }
   @media (max-width: 1024px) {
-    .hd { width: auto; padding: 30px 40px; align-items: flex-start; }
-    .hd__lang { display: none; }
-    .hd__toggle { position: relative; z-index: 2; }
-    .hd__nav.is-open { position: fixed; inset: 0; background: var(--black); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 1; }
-    .hd__menu { margin: 0; }
-    .hd__menu a { font-weight: 900; padding: 11px 0; }
-    .hd__langs-mobile { display: flex; gap: 16px; margin-top: 30px; }
-    .hd__langs-mobile a { font-weight: 900; }
-    .hd__langs-mobile a[aria-current='true'] { color: var(--red); }
+    .hd__box { padding: 10px; align-items: center; }
+    .hd__acc, .hd__lang { display: none; }
+    .fs { display: block; position: relative; width: 0; height: 70px; margin-left: -35px; }
+    .fs__toggle { position: absolute; top: 0; left: 0; z-index: 99999999; width: 70px; height: 70px; padding: 0; border: 0; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #fff; transition: .4s; backface-visibility: hidden; }
+    .fs__icon :global(svg) { display: block; width: 70px; height: 70px; fill: currentColor; }
+    .fs.is-open .fs__toggle { color: var(--red); }
+    .fs__menu { position: fixed; top: 0; left: 0; width: 100%; pointer-events: none; visibility: hidden; backface-visibility: hidden; outline: none; display: flex; align-items: center; justify-content: center; z-index: 10000000; }
+    .fs.is-open .fs__menu { pointer-events: auto; }
+    .fs__inner { color: #fff; background: #000; transition: all .4s ease; height: 100vh; overflow-y: auto; overflow-x: hidden; display: flex; transform: translate(0, -100%); }
+    .fs.is-open .fs__inner { visibility: visible; transition-duration: .75s; transform: translate(0, 0); }
+    .fs__box { margin: auto 0; width: 100vw; flex: none; backface-visibility: hidden; display: flex; flex-direction: column; align-items: center; text-align: center; }
+    .fs__box > div { max-width: 90vw; width: 100%; opacity: 0; transition: opacity .4s ease; overflow-y: auto; flex: none; display: flex; align-items: center; justify-content: center; }
+    .fs.is-open .fs__box > div { opacity: 1; transition: opacity .4s ease .4s; }
+    /* Le widget hérite de la police système du thème (seuls les liens sont en Catamaran) */
+    .fs__list { list-style: none; margin: 0; padding: 0; display: block; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif; }
+    .fs__list a { font-family: var(--font); }
+    .fs__list li { display: block; margin: 20px 5px; padding: 0; }
+    .fs__list li.fs__lang { display: inline-block; }
+    .fs__list a { position: relative; display: inline-flex; align-items: center; cursor: pointer; color: #fff; font-weight: 900; text-transform: uppercase; transition: color .4s ease; }
+    .fs__list li.is-current > a, .fs__list li.is-current-lang > a { color: var(--red); }
+    .fs__list a::after { content: ''; position: absolute; z-index: 1; bottom: -.15em; left: 0; width: 0; height: 2px; background: #fff; transition: width .4s ease; }
+    .fs__list a:hover::after { width: 100%; }
   }
-  @media (max-width: 767px) { .hd { padding: 30px 20px; } }
 </style>
 
 <script>
-  const btn = document.querySelector<HTMLButtonElement>('.hd__toggle');
-  const nav = document.getElementById('hd-nav');
-  btn?.addEventListener('click', () => {
-    const open = nav!.classList.toggle('is-open');
-    btn.setAttribute('aria-expanded', String(open));
-    document.documentElement.style.overflow = open && matchMedia('(max-width: 1024px)').matches ? 'hidden' : '';
+  // jQuery « swing » : 0.5 - cos(p·π) / 2
+  const swing = (p: number) => 0.5 - Math.cos(p * Math.PI) / 2;
+  function slide(el: HTMLElement, open: boolean, ms: number) {
+    const anim = (el as any)._slide as number | undefined;
+    if (anim) cancelAnimationFrame(anim);
+    el.style.display = 'block';
+    const full = el.scrollHeight;
+    const from = el.getBoundingClientRect().height;
+    const to = open ? full : 0;
+    const t0 = performance.now();
+    el.style.overflow = 'hidden';
+    const step = (t: number) => {
+      const p = Math.min(1, (t - t0) / ms);
+      el.style.height = from + (to - from) * swing(p) + 'px';
+      if (p < 1) (el as any)._slide = requestAnimationFrame(step);
+      else {
+        (el as any)._slide = undefined;
+        el.style.height = '';
+        el.style.overflow = '';
+        el.style.display = open ? 'block' : 'none';
+      }
+    };
+    (el as any)._slide = requestAnimationFrame(step);
+  }
+
+  // Accordéon du menu (vitesse 600 ms, comme le widget EAEL)
+  const head = document.querySelector<HTMLElement>('.hd__acc-head');
+  const content = document.getElementById('hd-acc-content');
+  const toggleAcc = () => {
+    const open = head!.getAttribute('aria-expanded') !== 'true';
+    head!.setAttribute('aria-expanded', String(open));
+    head!.classList.toggle('active', open);
+    slide(content!, open, 600);
+  };
+  head?.addEventListener('click', toggleAcc);
+  head?.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleAcc(); } });
+
+  // Flèche du sélecteur de langue (300 ms)
+  const ind = document.querySelector<HTMLElement>('.hd__ind');
+  const sub = document.getElementById('hd-lang-sub');
+  const toggleLang = () => {
+    const open = !ind!.classList.contains('is-open');
+    ind!.classList.toggle('is-open', open);
+    ind!.parentElement!.querySelector('a')!.setAttribute('aria-expanded', String(open));
+    slide(sub!, open, 300);
+  };
+  ind?.addEventListener('click', (e) => { e.preventDefault(); toggleLang(); });
+  ind?.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleLang(); } });
+
+  // Menu plein écran
+  const fs = document.querySelector<HTMLElement>('.fs');
+  const fsBtn = fs?.querySelector<HTMLButtonElement>('.fs__toggle');
+  fsBtn?.addEventListener('click', () => {
+    const open = fs!.classList.toggle('is-open');
+    fsBtn.setAttribute('aria-expanded', String(open));
+    document.body.classList.toggle('menu-opened', open);
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && nav?.classList.contains('is-open')) btn?.click();
+    if (e.key === 'Escape' && fs?.classList.contains('is-open')) fsBtn?.click();
   });
 </script>

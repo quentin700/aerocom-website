@@ -9,8 +9,9 @@ import type { Lang } from '../../lib/routes';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const c = pageContent('atoz', lang);
-// Ancres utilisées par les boutons de la page d'accueil
-const ids = { nl: ['ontwerp', 'installatie', 'service'], fr: ['conception', 'installation', 'service'], en: ['design', 'installation', 'service'] }[lang];
+// Ancres telles que sur WordPress : en NL « ontwerp » est sur le bloc de contenu,
+// « installatie » / « service » sur les espaces de 100 px ; en FR/EN il n'y a pas d'ancre pour le 1er bloc.
+const ids = { nl: ['ontwerp', 'installatie', 'service'], fr: [undefined, 'installation', 'service'], en: [undefined, 'installation', 'service'] }[lang];
 const blocks = [
   { id: ids[0], title: c.design_title, text: c.design_text, label: c.consult_label, text2: c.consult_text, btn: c.design_btn, img: c.design_img },
   { id: ids[1], title: c.install_title, text: c.install_text, btn: c.install_btn, img: c.install_img },
@@ -18,35 +19,46 @@ const blocks = [
 ];
 ---
 <Base lang={lang} page="atoz">
-  <Hero bg="bg-a-z.jpg" title={c.hero_title.html} />
+  <Hero variant="atoz" sticky="widescreen desktop tablet mobile" bg="bg-a-z.jpg" title={c.hero_title.html} />
 
-  <section class="az stack">
-    <div class="wrap">
-      {blocks.map((b) => (
-        <article class="az__block split" id={b.id}>
+  <!-- 33e9832 -->
+  <section class="az" id={ids[0]}>
+    {blocks.map((b, i) => (
+      <Fragment>
+        {i > 0 && <div class="az__spacer" id={b.id}></div>}
+        <h2 class="title-xl" set:html={b.title.html} />
+        <div class="az__row">
           <div class="az__text">
-            <h2 class="title-xl" set:html={b.title.html} />
             <div class="rich" set:html={b.text.html} />
-            {b.label && <p class="kicker" set:html={b.label.html} />}
+            {b.label && <p class="az__kicker" set:html={b.label.html} />}
             {b.text2 && <div class="rich" set:html={b.text2.html} />}
-            <div class="btns"><a class="btn" href={b.btn.href}>{b.btn.text}</a></div>
+            <div><a class="btn" href={b.btn.href}>{b.btn.text}</a></div>
           </div>
-          <Image src={wpImg(b.img.src)} alt="" widths={[600, 900]} sizes="(max-width: 767px) 100vw, 520px" class="az__img" />
-        </article>
-      ))}
-    </div>
+          <div class="az__media">
+            <Image src={wpImg(b.img.src)} alt="" width={i === 2 ? 683 : 800} sizes={`(max-width: ${i === 2 ? 683 : 800}px) 100vw, ${i === 2 ? 683 : 800}px`} widths={[i === 2 ? 683 : 800]} class="az__img" />
+          </div>
+        </div>
+      </Fragment>
+    ))}
   </section>
+  <div class="az__strip" aria-hidden="true"></div>
 </Base>
 
 <style>
-  .az { z-index: 11; padding: 100px 0 60px; }
-  .az__block { padding-bottom: 120px; scroll-margin-top: 20px; }
-  .az__text .rich { margin-top: 1.4em; font-size: 16px; }
-  .az__text .kicker { margin-top: 2em; font-size: 15px; }
-  .az__img { width: 100%; margin-top: 90px; }
-  @media (max-width: 767px) {
-    .az { padding-top: 70px; }
-    .az__block { padding-bottom: 80px; }
-    .az__img { margin-top: 0; }
+  .az { position: relative; z-index: 210; display: flex; flex-direction: column; justify-content: flex-start; gap: 20px; padding: 100px 200px; background: var(--dark); box-shadow: 0 0 50px 0 #000; clip-path: polygon(0% -20%, 100% -20%, 100% 100%, 0% 100%); }
+  .az__spacer { height: 100px; }
+  .az__row { position: relative; z-index: 20; display: flex; flex-direction: row; gap: 100px; }
+  .az__text, .az__media { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+  .az__text { align-items: flex-start; }
+  .az__text .rich { width: 100%; }
+  .az__kicker { margin: 0; color: var(--red); font-weight: 900; text-transform: uppercase; line-height: 1; }
+  .az__media { align-items: center; }
+  .az__img { max-width: 100%; height: auto; }
+  .az__strip { position: relative; z-index: 300; min-height: 20px; margin: -5px 0; padding: 0 10px; background: var(--dark); }
+  @media (max-width: 1024px) {
+    .az { padding: 100px 50px; }
+    .az__row { flex-direction: column; gap: 30px; }
+    .az__text, .az__media { flex: none; width: 100%; }
   }
+  @media (max-width: 767px) { .az { padding: 50px 30px; } }
 </style>

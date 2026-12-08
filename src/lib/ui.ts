@@ -3,7 +3,7 @@ import type { Lang } from './routes';
 // Petits textes techniques ajoutés par le nouveau site (pas présents tels quels sur WordPress).
 export const UI: Record<Lang, Record<string, string>> = {
   nl: {
-    skip: 'Naar de inhoud',
+    skip: 'Ga naar de inhoud',
     mapLoad: 'Kaart laden (Google Maps)',
     prev: 'Vorige',
     next: 'Volgende',

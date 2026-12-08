@@ -1,5 +1,6 @@
 ---
 import '@fontsource/catamaran/400.css';
+import '@fontsource/catamaran/500.css';
 import '@fontsource/catamaran/700.css';
 import '@fontsource/catamaran/900.css';
 import '../styles/global.css';
@@ -11,7 +12,7 @@ import { pageContent } from '../lib/content';
 import { UI } from '../lib/ui';
 import { TURNSTILE_SITE_KEY } from '../lib/config';
 
-interface Props { lang: Lang; page: PageKey; footer?: 'form' | 'map' }
+interface Props { lang: Lang; page: PageKey; footer?: 'form' | 'none' }
 const { lang, page, footer = 'form' } = Astro.props;
 const meta = pageContent(page, lang)._meta as Record<string, string>;
 const site = Astro.site!.origin;
@@ -63,6 +64,7 @@ const GTM_ID = 'GTM-M7MFBVF8';
     <script is:inline define:vars={{ GTM_ID }}>
       (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer',GTM_ID);
     </script>
+    <noscript><style>.e-invisible{visibility:visible!important}</style></noscript>
   </head>
   <body>
     <a class="sr-only skip" href="#main">{UI[lang].skip}</a>
@@ -70,9 +72,12 @@ const GTM_ID = 'GTM-M7MFBVF8';
     <main id="main">
       <slot />
     </main>
-    <Footer lang={lang} variant={footer} />
+    {footer === 'form' && <Footer lang={lang} />}
     <CookieBanner lang={lang} />
     {TURNSTILE_SITE_KEY && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+    <script>
+      import '../scripts/effects.ts';
+    </script>
     <script>
       // Formulaires : envoi vers /api/contact (Worker Cloudflare → Microsoft Graph → info@aerocom.be)
       document.querySelectorAll<HTMLFormElement>('.js-form').forEach((f) => {
