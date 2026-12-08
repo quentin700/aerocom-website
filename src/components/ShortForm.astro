@@ -30,4 +30,6 @@ const p = f.placeholders;
 <style>
   /* Emplacement du champ anti-spam de WordPress (1 px de haut) au-dessus du bouton */
   .form__submit { margin-top: 1px; }
+  /* Turnstile invisible : ne crée pas de ligne supplémentaire dans la grille (pas d'espace de 20 px en plus) */
+  .form :global(.cf-turnstile) { display: contents; }
 </style>
