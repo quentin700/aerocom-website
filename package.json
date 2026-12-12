@@ -5,9 +5,10 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "node scripts/drafts.mjs && astro build",
     "preview": "astro preview",
-    "deploy": "astro build && wrangler deploy"
+    "deploy": "npm run build && wrangler deploy",
+    "drafts": "node scripts/drafts.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",

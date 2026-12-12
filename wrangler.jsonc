@@ -8,7 +8,8 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/api/*"]
+    // Le Worker passe en premier sur toutes les requêtes : /api et verrou des pages en relecture (worker/drafts.json).
+    "run_worker_first": true
   },
   // Identifiants non secrets. Les secrets (MS_CLIENT_SECRET, TURNSTILE_SECRET)
   // sont enregistrés dans Cloudflare : Worker → Settings → Variables and Secrets.
@@ -16,6 +17,8 @@
     "MS_TENANT_ID": "6a2384ce-6018-4849-954c-7ce6161ebe5c",
     "MS_CLIENT_ID": "75c39c97-3dbd-4369-8d54-008c930cbc1f",
     "MAIL_FROM": "info@aerocom.be",
-    "MAIL_TO": "info@aerocom.be"
+    "MAIL_TO": "info@aerocom.be",
+    // Clé du lien de preview des pages en relecture : https://www.aerocom.be/<page>/?preview=<clé>
+    "PREVIEW_KEY": "nh-relecture-7k2v9x"
   }
 }

@@ -9,10 +9,9 @@ import { ROUTES, LANGS, type Lang, type PageKey } from '../lib/routes';
 import { layoutContent } from '../lib/content';
 import Icon from '../assets/icon-tube.svg?raw';
 
-interface Props { lang: Lang; page: PageKey }
-const { lang, page } = Astro.props;
+interface Props { lang: Lang; page: PageKey; langLinks?: Record<Lang, string>; current?: string }
+const { lang, page, langLinks = ROUTES[page], current = ROUTES[page][lang] } = Astro.props;
 const menu: [string, string][] = layoutContent(lang).menu;
-const current = ROUTES[page][lang];
 const others = LANGS.filter((l) => l !== lang);
 const switchLabel: Record<Lang, string> = { nl: 'Overschakelen naar', fr: 'Passer à', en: 'Switch to' };
 ---
@@ -35,7 +34,7 @@ const switchLabel: Record<Lang, string> = { nl: 'Overschakelen naar', fr: 'Passe
           <a href={current} aria-current="page" aria-controls="hd-lang-sub" aria-expanded="false"><span lang={lang}>{lang.toUpperCase()}</span></a>
           <ul class="hd__sub" id="hd-lang-sub">
             {others.map((l) => (
-              <li><a href={ROUTES[page][l]} hreflang={l} title={`${switchLabel[lang]} ${l.toUpperCase()}`} aria-label={`${switchLabel[lang]} ${l.toUpperCase()}`}><span lang={l}>{l.toUpperCase()}</span></a></li>
+              <li><a href={langLinks[l]} hreflang={l} title={`${switchLabel[lang]} ${l.toUpperCase()}`} aria-label={`${switchLabel[lang]} ${l.toUpperCase()}`}><span lang={l}>{l.toUpperCase()}</span></a></li>
             ))}
           </ul>
           <span class="hd__ind" role="button" tabindex="0" aria-label={lang.toUpperCase()}>
@@ -60,7 +59,7 @@ const switchLabel: Record<Lang, string> = { nl: 'Overschakelen naar', fr: 'Passe
                   <li class:list={{ 'is-current': href === current }}><a href={href} aria-current={href === current ? 'page' : undefined}>{label}</a></li>
                 ))}
                 {LANGS.map((l) => (
-                  <Fragment>{'\n'}<li class:list={['fs__lang', { 'is-current-lang': l === lang }]}><a href={ROUTES[page][l]} hreflang={l} aria-current={l === lang ? 'page' : undefined}><span lang={l}>{l.toUpperCase()}</span></a></li></Fragment>
+                  <Fragment>{'\n'}<li class:list={['fs__lang', { 'is-current-lang': l === lang }]}><a href={langLinks[l]} hreflang={l} aria-current={l === lang ? 'page' : undefined}><span lang={l}>{l.toUpperCase()}</span></a></li></Fragment>
                 ))}{'\n'}
               </ul>
             </div>

@@ -12,6 +12,11 @@ const LABELS = {
 };
 const DEPARTMENTS = ['Consultant', 'Technical manager', 'Administration', 'Billing'];
 
+// Pages de contenu en relecture (générées par scripts/drafts.mjs au build) : servies uniquement
+// avec le lien de preview `?preview=<PREVIEW_KEY>` (dépose un cookie valable 30 jours), sinon 404.
+import drafts from './drafts.json';
+const PREVIEW_COOKIE = 'aerocom_preview';
+
 let tokenCache = { value: null, exp: 0 };
 
 const json = (data, status = 200) =>
@@ -119,6 +124,38 @@ async function handleContact(request, env) {
   return json({ ok: true });
 }
 
+function cookieValue(request, name) {
+  const m = (request.headers.get('cookie') || '').match(new RegExp('(?:^|;\\s*)' + name + '=([^;]*)'));
+  return m ? decodeURIComponent(m[1]) : '';
+}
+
+async function handleDraft(request, env, url) {
+  const key = env.PREVIEW_KEY || '';
+  const given = url.searchParams.get('preview');
+  if (key && given === key) {
+    // Lien de preview : on mémorise la clé dans un cookie et on retire le paramètre de l'URL.
+    url.searchParams.delete('preview');
+    return new Response(null, {
+      status: 302,
+      headers: {
+        location: url.toString(),
+        'set-cookie': `${PREVIEW_COOKIE}=${encodeURIComponent(key)}; Path=/; Max-Age=2592000; Secure; HttpOnly; SameSite=Lax`,
+        'cache-control': 'no-store',
+      },
+    });
+  }
+  if (key && cookieValue(request, PREVIEW_COOKIE) === key) {
+    const r = await env.ASSETS.fetch(request);
+    const h = new Headers(r.headers);
+    h.set('x-robots-tag', 'noindex, nofollow');
+    h.set('cache-control', 'no-store');
+    return new Response(r.body, { status: r.status, headers: h });
+  }
+  // Sans clé : même réponse qu'une page inexistante.
+  const nf = await env.ASSETS.fetch(new Request(new URL('/__preview_404__/', url).toString(), { headers: request.headers }));
+  return new Response(nf.body, { status: 404, headers: nf.headers });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -126,6 +163,8 @@ export default {
       if (request.method !== 'POST') return json({ ok: false, error: 'method' }, 405);
       return handleContact(request, env);
     }
+    const path = url.pathname.endsWith('/') ? url.pathname : url.pathname + '/';
+    if (drafts.includes(path)) return handleDraft(request, env, url);
     return env.ASSETS.fetch(request);
   },
 };

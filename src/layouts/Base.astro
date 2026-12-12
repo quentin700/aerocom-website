@@ -12,11 +12,21 @@ import { pageContent } from '../lib/content';
 import { UI } from '../lib/ui';
 import { TURNSTILE_SITE_KEY } from '../lib/config';
 
-interface Props { lang: Lang; page: PageKey; footer?: 'form' | 'none' }
-const { lang, page, footer = 'form' } = Astro.props;
-const meta = pageContent(page, lang)._meta as Record<string, string>;
+// Pages de contenu (src/content/pages) : `seo` remplace les métadonnées de content.json ;
+// `alternates` liste les traductions existantes (hreflang + sélecteur de langue).
+interface Seo { title: string; description?: string; path: string; alternates: Partial<Record<Lang, string>>; noindex?: boolean; type?: 'website' | 'article' | 'product' }
+interface Props { lang: Lang; page: PageKey; footer?: 'form' | 'none'; seo?: Seo }
+const { lang, page, footer = 'form', seo } = Astro.props;
+const meta = seo
+  ? ({ title: seo.title, description: seo.description ?? '' } as Record<string, string>)
+  : (pageContent(page, lang)._meta as Record<string, string>);
 const site = Astro.site!.origin;
-const canonical = site + ROUTES[page][lang];
+const canonical = site + (seo ? seo.path : ROUTES[page][lang]);
+// Liens de langue : pages fixes → ROUTES ; pages de contenu → traductions existantes, sinon accueil de la langue.
+const langLinks = Object.fromEntries(LANGS.map((l) => [l, seo ? (seo.alternates[l] ?? ROUTES.home[l]) : ROUTES[page][l]])) as Record<Lang, string>;
+const alternates = seo ? (LANGS.filter((l) => seo.alternates[l]) as Lang[]) : LANGS;
+const xDefault = seo ? (seo.alternates.nl ?? seo.path) : ROUTES[page].nl;
+const ogType = seo?.type ?? (page === 'home' ? 'website' : 'article');
 const GTM_ID = 'GTM-M7MFBVF8';
 // Balise Google de l'ancien site (Site Kit) → propriété GA4 G-NVQHZ47MS4
 const GTAG_ID = 'GT-NB9BQ3VF';
@@ -28,12 +38,12 @@ const GTAG_ID = 'GT-NB9BQ3VF';
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{meta.title}</title>
     {meta.description && <meta name="description" content={meta.description} />}
-    <meta name="robots" content="max-image-preview:large" />
+    <meta name="robots" content={seo?.noindex ? 'noindex, nofollow' : 'max-image-preview:large'} />
     <link rel="canonical" href={canonical} />
-    {LANGS.map((l) => <link rel="alternate" hreflang={HREFLANG[l]} href={site + ROUTES[page][l]} />)}
-    <link rel="alternate" hreflang="x-default" href={site + ROUTES[page].nl} />
+    {alternates.map((l) => <link rel="alternate" hreflang={HREFLANG[l]} href={site + langLinks[l]} />)}
+    <link rel="alternate" hreflang="x-default" href={site + xDefault} />
     <meta property="og:locale" content={{ nl: 'nl_NL', fr: 'fr_FR', en: 'en_US' }[lang]} />
-    <meta property="og:type" content={page === 'home' ? 'website' : 'article'} />
+    <meta property="og:type" content={ogType} />
     <meta property="og:title" content={meta['og:title'] ?? meta.title} />
     {(meta['og:description'] ?? meta.description) && <meta property="og:description" content={meta['og:description'] ?? meta.description} />}
     <meta property="og:url" content={canonical} />
@@ -76,7 +86,7 @@ const GTAG_ID = 'GT-NB9BQ3VF';
   </head>
   <body>
     <a class="sr-only skip" href="#main">{UI[lang].skip}</a>
-    <Header lang={lang} page={page} />
+    <Header lang={lang} page={page} langLinks={langLinks} current={seo ? seo.path : undefined} />
     <main id="main">
       <slot />
     </main>

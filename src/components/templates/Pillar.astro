@@ -1,0 +1,42 @@
+---
+/*
+ * Modèle « Page pilier / guide » : guide de fond sur un sujet large (télétube, buizenpost,
+ * pneumatic tube system). Hero + sommaire + article + logos clients + FAQ + appel à l'action.
+ * Données structurées : Article (+ BreadcrumbList et FAQPage via ContentShell).
+ */
+import type { MarkdownHeading } from 'astro';
+import type { CollectionEntry } from 'astro:content';
+import ContentShell from './ContentShell.astro';
+import LogoCarousel from '../LogoCarousel.astro';
+import { pageContent } from '../../lib/content';
+import { ROUTES, type Lang } from '../../lib/routes';
+import { CONTENT_UI } from '../../lib/content-ui';
+
+interface Props { entry: CollectionEntry<'pages'>; headings: MarkdownHeading[]; alternates: Partial<Record<Lang, string>> }
+const { entry, headings, alternates } = Astro.props;
+const d = entry.data;
+const lang = d.lang;
+const site = Astro.site!.origin;
+const logos = pageContent('home', lang).clients_carousel.imgs as [string, string][];
+const article = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: d.title,
+  description: d.metaDescription,
+  inLanguage: lang,
+  dateModified: d.updated.toISOString().slice(0, 10),
+  mainEntityOfPage: site + d.path,
+  author: { '@type': 'Organization', name: 'Aerocom Belgium', url: site + '/' },
+  publisher: { '@type': 'Organization', name: 'Aerocom Belgium', url: site + '/' },
+};
+---
+<ContentShell entry={entry} headings={headings} alternates={alternates} crumbs={[{ name: CONTENT_UI[lang].home, href: ROUTES.home[lang] }]} jsonLd={[article]}>
+  <slot />
+  <section class="wrap logos" slot="after-article" aria-label="Clients">
+    <LogoCarousel lang={lang} logos={logos} />
+  </section>
+</ContentShell>
+
+<style>
+  .logos { padding: 20px var(--side) 50px; }
+</style>

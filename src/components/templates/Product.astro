@@ -1,0 +1,44 @@
+---
+/*
+ * Modèle « Page produit » : une famille de composants (cartouches, stations, aiguillages, logiciel)
+ * pour un acheteur ou un technicien. Hero avec photo produit + sommaire + article (gamme, tableau
+ * des références, options, compatibilité, entretien, commande) + FAQ + appel à l'action.
+ * Données structurées : Product (+ BreadcrumbList et FAQPage via ContentShell).
+ */
+import { Image } from 'astro:assets';
+import type { MarkdownHeading } from 'astro';
+import type { CollectionEntry } from 'astro:content';
+import ContentShell from './ContentShell.astro';
+import { img } from '../../lib/img';
+import { ROUTES, type Lang } from '../../lib/routes';
+import { CONTENT_UI } from '../../lib/content-ui';
+
+interface Props { entry: CollectionEntry<'pages'>; headings: MarkdownHeading[]; alternates: Partial<Record<Lang, string>> }
+const { entry, headings, alternates } = Astro.props;
+const d = entry.data;
+const lang = d.lang;
+const site = Astro.site!.origin;
+const photo = d.productImage ? img(d.productImage) : null;
+const product = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: d.title,
+  description: d.metaDescription,
+  brand: { '@type': 'Brand', name: 'Aerocom' },
+  manufacturer: { '@type': 'Organization', name: 'Aerocom GmbH & Co.' },
+  url: site + d.path,
+  ...(photo ? { image: site + photo.src } : {}),
+};
+const crumbs = [
+  { name: CONTENT_UI[lang].home, href: ROUTES.home[lang] },
+  { name: CONTENT_UI[lang].products, href: ROUTES.products[lang] },
+];
+---
+<ContentShell entry={entry} headings={headings} alternates={alternates} crumbs={crumbs} jsonLd={[product]} heroClass="ch--product">
+  {photo && (
+    <div class="ch__aside" slot="hero-aside">
+      <Image src={photo} alt={d.title} width={photo.width} height={photo.height} loading="eager" />
+    </div>
+  )}
+  <slot />
+</ContentShell>

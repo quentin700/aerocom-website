@@ -1,0 +1,25 @@
+---
+// Pages de contenu : une route par fichier src/content/pages/<lang>/<slug>.md, à l'URL de son frontmatter `path`.
+import { getCollection, render } from 'astro:content';
+import Pillar from '../components/templates/Pillar.astro';
+import Product from '../components/templates/Product.astro';
+import type { Lang } from '../lib/routes';
+
+export async function getStaticPaths() {
+  const all = await getCollection('pages');
+  return all.map((entry) => {
+    // Traductions existantes de la même page (même `key`), pour hreflang et sélecteur de langue.
+    const alternates = Object.fromEntries(
+      all.filter((e) => e.data.key === entry.data.key && !e.data.draft === !entry.data.draft).map((e) => [e.data.lang, e.data.path]),
+    ) as Partial<Record<Lang, string>>;
+    return { params: { path: entry.data.path.replace(/^\/|\/$/g, '') }, props: { entry, alternates } };
+  });
+}
+
+const { entry, alternates } = Astro.props;
+const { Content, headings } = await render(entry);
+const Template = entry.data.template === 'product' ? Product : Pillar;
+---
+<Template entry={entry} headings={headings} alternates={alternates}>
+  <Content />
+</Template>
